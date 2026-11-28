@@ -1,0 +1,250 @@
+// ============================================================
+// KONFIGURASI — SUDAH DIISI FOLDER ID ANDA
+// ============================================================
+const SPREADSHEET_ID = 'GANTI_DENGAN_ID_SPREADSHEET_ANDA'; // ← WAJIB DIGANTI
+const ROOT_FOLDER_ID  = '1VlOAI1mhybluSKX4BHhbU6WL4RBuwR88'; // ← sudah dari link Anda
+const SHEET_DOKUMEN   = 'Dokumen';
+const SHEET_RIWAYAT   = 'Riwayat';
+const APP_NAME        = 'Dokumen Instalasi Farmasi RSUD AM Parikesit';
+
+// ============================================================
+// WEB APP ENTRY POINT
+// ============================================================
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle(APP_NAME)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// ============================================================
+// SETUP AWAL — JALANKAN SEKALI DARI EDITOR APPS SCRIPT
+// ============================================================
+function setup() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+  let sh = ss.getSheetByName(SHEET_DOKUMEN);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_DOKUMEN);
+    sh.appendRow([
+      'ID', 'Judul', 'Kategori', 'Versi', 'FileType',
+      'FileId', 'FileUrl', 'NamaFile', 'Pemberitahuan',
+      'DibuatOleh', 'DibuatPada', 'DiperbaruiPada'
+    ]);
+    sh.setFrozenRows(1);
+    sh.getRange('A1:L1').setFontWeight('bold').setBackground('#0f766e').setFontColor('#ffffff');
+  }
+
+  let rh = ss.getSheetByName(SHEET_RIWAYAT);
+  if (!rh) {
+    rh = ss.insertSheet(SHEET_RIWAYAT);
+    rh.appendRow([
+      'ID', 'DokumenID', 'Aksi', 'VersiLama', 'VersiBaru',
+      'Oleh', 'Pada', 'Keterangan'
+    ]);
+    rh.setFrozenRows(1);
+    rh.getRange('A1:H1').setFontWeight('bold').setBackground('#0f766e').setFontColor('#ffffff');
+  }
+
+  const folder = DriveApp.getFolderById(ROOT_FOLDER_ID);
+  return 'Setup selesai. Folder: ' + folder.getName() + ' | Sheet: ' + ss.getName();
+}
+
+// ============================================================
+// AMBIL DATA
+// ============================================================
+function getDocuments() {
+  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_DOKUMEN);
+  const data = sh.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const headers = data[0];
+  return data.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+}
+
+function getHistory() {
+  const rh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_RIWAYAT);
+  const data = rh.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const headers = data[0];
+  return data.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  }).reverse();
+}
+
+function getCurrentUserEmail() {
+  return Session.getActiveUser().getEmail() || 'Anonim';
+}
+
+// ============================================================
+// UPLOAD DOKUMEN
+// ============================================================
+function uploadDocument(formObj, fileBlob) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sh = ss.getSheetByName(SHEET_DOKUMEN);
+  const rh = ss.getSheetByName(SHEET_RIWAYAT);
+  const user = Session.getActiveUser().getEmail() || 'Anonim';
+
+  const root = DriveApp.getFolderById(ROOT_FOLDER_ID);
+  const catName = formObj.category.toUpperCase();
+  let catFolder;
+  const existing = root.getFoldersByName(catName);
+  catFolder = existing.hasNext() ? existing.next() : root.createFolder(catName);
+
+  let fileId = '', fileUrl = '';
+  if (fileBlob && fileBlob.size > 0) {
+    const uploaded = catFolder.createFile(fileBlob);
+    fileId = uploaded.getId();
+    fileUrl = uploaded.getUrl();
+    try {
+      uploaded.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (e) {}
+  }
+
+  const id = 'DOC-' + Date.now();
+  const now = new Date();
+  sh.appendRow([
+    id,
+    formObj.title,
+    formObj.category,
+    formObj.version || '1.0',
+    formObj.fileType,
+    fileId,
+    fileUrl,
+    formObj.fileName,
+    formObj.notif || '',
+    user,
+    now,
+    now
+  ]);
+
+  rh.appendRow([
+    'LOG-' + Date.now(), id, 'UPLOAD', '', formObj.version || '1.0',
+    user, now, 'Upload dokumen baru: ' + formObj.title
+  ]);
+
+  return { success: true, id: id, fileUrl: fileUrl };
+}
+
+// ============================================================
+// KONVERSI DOCX → GOOGLE DOCS UNTUK EDIT
+// ============================================================
+function getEditableDocUrl(docId) {
+  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_DOKUMEN);
+  const data = sh.getDataRange().getValues();
+  const headers = data[0];
+  const fileIdIdx = headers.indexOf('FileId');
+  const titleIdx = headers.indexOf('Judul');
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === docId) {
+      const fileId = data[i][fileIdIdx];
+      if (!fileId) return { success: false, message: 'File tidak ditemukan' };
+
+      const file = DriveApp.getFileById(fileId);
+      const mime = file.getMimeType();
+
+      if (mime === MimeType.GOOGLE_DOCS) {
+        return { success: true, url: file.getUrl(), mode: 'gdocs', gdocId: fileId };
+      }
+
+      if (mime === MimeType.MICROSOFT_WORD) {
+        const parent = file.getParents().next();
+        const converted = Drive.Files.copy(
+          {
+            title: data[i][titleIdx] + ' (Edit)',
+            mimeType: MimeType.GOOGLE_DOCS,
+            parents: [{ id: parent.getId() }]
+          },
+          fileId
+        );
+        return {
+          success: true,
+          url: 'https://docs.google.com/document/d/' + converted.id + '/edit',
+          mode: 'gdocs_converted',
+          gdocId: converted.id
+        };
+      }
+
+      return { success: false, message: 'Format tidak didukung edit' };
+    }
+  }
+  return { success: false, message: 'Dokumen tidak ditemukan' };
+}
+
+// ============================================================
+// SIMPAN VERSI BARU SETELAH EDIT
+// ============================================================
+function saveEditedVersion(docId, gdocId, catatan) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sh = ss.getSheetByName(SHEET_DOKUMEN);
+  const rh = ss.getSheetByName(SHEET_RIWAYAT);
+  const user = Session.getActiveUser().getEmail() || 'Anonim';
+  const data = sh.getDataRange().getValues();
+  const headers = data[0];
+
+  const idx = {
+    id: headers.indexOf('ID'),
+    versi: headers.indexOf('Versi'),
+    fileId: headers.indexOf('FileId'),
+    fileUrl: headers.indexOf('FileUrl'),
+    namaFile: headers.indexOf('NamaFile'),
+    updated: headers.indexOf('DiperbaruiPada')
+  };
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][idx.id] === docId) {
+      const oldVersion = data[i][idx.versi];
+      const newVersion = bumpVersion(oldVersion);
+      const gdoc = DriveApp.getFileById(gdocId);
+
+      sh.getRange(i + 1, idx.versi + 1).setValue(newVersion);
+      sh.getRange(i + 1, idx.fileId + 1).setValue(gdocId);
+      sh.getRange(i + 1, idx.fileUrl + 1).setValue(gdoc.getUrl());
+      sh.getRange(i + 1, idx.namaFile + 1).setValue(gdoc.getName());
+      sh.getRange(i + 1, idx.updated + 1).setValue(new Date());
+
+      rh.appendRow([
+        'LOG-' + Date.now(), docId, 'EDIT', oldVersion, newVersion,
+        user, new Date(), catatan || 'Dokumen diedit via Google Docs'
+      ]);
+
+      return { success: true, newVersion: newVersion };
+    }
+  }
+  return { success: false, message: 'Dokumen tidak ditemukan' };
+}
+
+function bumpVersion(v) {
+  const parts = String(v || '1.0').split('.').map(n => parseInt(n) || 0);
+  parts[parts.length - 1] = (parts[parts.length - 1] || 0) + 1;
+  return parts.join('.');
+}
+
+// ============================================================
+// HAPUS DOKUMEN
+// ============================================================
+function deleteDocument(docId) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sh = ss.getSheetByName(SHEET_DOKUMEN);
+  const rh = ss.getSheetByName(SHEET_RIWAYAT);
+  const user = Session.getActiveUser().getEmail() || 'Anonim';
+  const data = sh.getDataRange().getValues();
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === docId) {
+      sh.deleteRow(i + 1);
+      rh.appendRow([
+        'LOG-' + Date.now(), docId, 'HAPUS', data[i][3], '',
+        user, new Date(), 'Dokumen dihapus: ' + data[i][1]
+      ]);
+      return { success: true };
+    }
+  }
+  return { success: false, message: 'Tidak ditemukan' };
+}
