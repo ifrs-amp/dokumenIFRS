@@ -4,346 +4,301 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dokumen Farmasi RSAM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-  body{background:#f0f4f8;color:#1e293b}
-  .app{display:flex;min-height:100vh}
-  .sidebar{width:260px;background:linear-gradient(180deg,#0f766e,#134e4a);color:#fff;padding:20px 0;position:fixed;height:100vh;overflow-y:auto;z-index:10}
-  .sidebar h2{font-size:15px;padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,.2);line-height:1.4}
-  .sidebar h2 small{display:block;font-size:11px;opacity:.8;margin-top:4px;font-weight:400}
-  .sidebar nav a{display:flex;align-items:center;gap:12px;padding:12px 20px;color:#d1fae5;text-decoration:none;font-size:13px;cursor:pointer}
-  .sidebar nav a:hover,.sidebar nav a.active{background:rgba(255,255,255,.15);color:#fff;border-left:4px solid #5eead4}
-  .sidebar nav a .badge{margin-left:auto;background:#f59e0b;color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
-  .main{margin-left:260px;flex:1;padding:24px;width:calc(100% - 260px)}
-  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
-  .topbar h1{font-size:22px}
-  .topbar .user{background:#fff;padding:8px 16px;border-radius:8px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px}
-  .stat-card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:4px solid #0f766e;cursor:pointer;transition:.2s}
-  .stat-card:hover{transform:translateY(-2px)}
-  .stat-card h3{font-size:11px;color:#64748b;text-transform:uppercase;margin-bottom:8px}
-  .stat-card .num{font-size:26px;font-weight:700;color:#0f766e}
-  .panel{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .panel h3{font-size:14px;margin-bottom:14px}
-  .notif-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px;align-items:flex-start}
-  .notif-item:last-child{border:none}
-  .notif-item .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-top:6px;flex-shrink:0}
-  .notif-item .time{margin-left:auto;color:#94a3b8;font-size:11px;white-space:nowrap}
-  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-  .toolbar input,.toolbar select{padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff}
-  .toolbar input{flex:1;min-width:180px}
-  .btn{padding:9px 16px;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-  .btn:disabled{opacity:.6}
-  .btn-primary{background:#0f766e;color:#fff}
-  .btn-light{background:#fff;color:#334155;border:1px solid #cbd5e1}
-  .table-wrap{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;padding:12px;font-weight:600;color:#475569;background:#f8fafc;font-size:11px;border-bottom:2px solid #e2e8f0}
-  td{padding:12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
-  tbody tr:hover{background:#f8fafc}
-  .tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
-  .tag-spo{background:#ecfdf5;color:#047857}.tag-kebijakan{background:#eff6ff;color:#1d4ed8}
-  .tag-pedoman{background:#fef3c7;color:#b45309}.tag-panduan{background:#f3e8ff;color:#7e22ce}
-  .actions{display:flex;gap:6px}
-  .actions button{padding:5px 10px;font-size:11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
-  .actions button:hover{background:#f1f5f9}
-  .actions .del{color:#dc2626;border-color:#fecaca}
-  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
-  .modal-overlay.show{display:flex}
-  .modal{background:#fff;border-radius:12px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column}
-  .modal-head{padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
-  .modal-head .close{background:none;border:none;font-size:24px;cursor:pointer;color:#64748b}
-  .modal-body{padding:20px;overflow-y:auto}
-  .modal-foot{padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px}
-  .form-group{margin-bottom:14px}
-  .form-group label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px}
-  .form-group input,.form-group select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px}
-  .empty{text-align:center;padding:40px;color:#94a3b8;font-size:13px}
-  #toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:14px 20px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(20px);transition:.3s;z-index:2000}
-  #toast.show{opacity:1;transform:translateY(0)}
-  .loading{text-align:center;padding:40px;color:#64748b;font-size:13px}
-  .highlight-row{background:#fef3c7;padding:14px;text-align:center;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px}
-  @media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}.main{margin-left:0;width:100%}.app{flex-direction:column}}
+:root{--bg:#eef3f1;--ink:#0e2a26;--mute:#5b706b;--line:#d3dfdb;--paper:#fff;--deep:#0b3b35;
+--spo:#0f766e;--kebijakan:#2f5fd0;--pedoman:#c96a05;--panduan:#8b3fd1}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Figtree','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque','Segoe UI',sans-serif}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f5b83d;outline-offset:2px}
+
+/* Header */
+header{background:var(--deep);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-size:18px;font-weight:800;line-height:1.1}
+.brand small{display:block;font-family:'Figtree',sans-serif;font-weight:400;font-size:12px;color:#9fd3c9}
+.search{flex:1;min-width:200px;max-width:420px;margin-left:auto;padding:10px 16px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}
+.search::placeholder{color:#a9cdc6}
+.who{font-size:12px;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px}
+nav{background:var(--deep);padding:0 28px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{background:none;border:0;color:#9fd3c9;padding:12px 16px;font-size:14px;font-weight:500;border-radius:12px 12px 0 0;white-space:nowrap;display:flex;gap:8px;align-items:center}
+nav button .n{background:rgba(255,255,255,.14);font-size:11px;padding:1px 8px;border-radius:99px}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+nav button.on .n{background:var(--c,var(--spo));color:#fff}
+
+main{max-width:1120px;margin:0 auto;padding:28px}
+.sec-title{font-size:15px;font-weight:600;margin:30px 0 14px;color:var(--mute)}
+
+/* Dashboard */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hero h2{font-size:34px;font-weight:800;line-height:1.05;max-width:520px}
+.hero p{color:var(--mute);margin-top:8px;font-size:14px}
+.btn{border:0;border-radius:12px;padding:11px 20px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-main{background:var(--deep);color:#fff}
+.btn-main:hover{background:#0f5148}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.shelf{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:14px;margin-top:22px}
+.tile{background:var(--c);color:#fff;border:0;text-align:left;padding:20px;border-radius:26px 26px 26px 6px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .ic{font-size:26px}
+.tile b{font-family:'Bricolage Grotesque',sans-serif;font-size:44px;line-height:1}
+.tile span{font-size:13px;opacity:.9}
+.tile:nth-child(2){border-radius:6px 26px 26px 26px}
+.tile:nth-child(3){border-radius:26px 6px 26px 26px}
+.tile:nth-child(4){border-radius:26px 26px 6px 26px}
+
+/* Doc cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--paper);border-radius:14px;padding:16px;display:flex;gap:14px;border:1px solid var(--line);border-left:6px solid var(--c)}
+.ft{width:46px;height:56px;flex-shrink:0;border-radius:6px 14px 6px 6px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#d33f3f}
+.ft.doc{background:#2f5fd0}
+.card .t{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.card .m{font-size:12px;color:var(--mute);margin-top:4px}
+.card .nt{font-size:12px;margin-top:6px;color:#8a5200;background:#fff3dc;padding:3px 8px;border-radius:6px;display:inline-block}
+.acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.acts button{padding:6px 12px;font-size:12px;font-weight:500;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.acts button:hover{background:var(--bg)}
+.acts .del{color:#c22;border-color:#f1c6c6}
+.list-row{display:flex;gap:12px;align-items:center;background:var(--paper);padding:12px 16px;border-radius:12px;margin-bottom:8px;border:1px solid var(--line);border-left:6px solid var(--c);cursor:pointer;text-align:left;width:100%;font-size:14px}
+.list-row .tg{font-size:11px;font-weight:600;color:var(--c);min-width:70px}
+.list-row .tt{font-weight:600;flex:1;overflow-wrap:anywhere}
+.list-row .dt{font-size:12px;color:var(--mute);white-space:nowrap}
+.empty{text-align:center;padding:48px 20px;color:var(--mute);background:var(--paper);border-radius:16px;border:1px dashed var(--line)}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+.skel{height:74px;border-radius:14px;background:linear-gradient(90deg,#e1e9e6 25%,#f1f5f3 50%,#e1e9e6 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.hist{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hist i{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}
+
+/* Banner simpan versi */
+#banner{display:none;position:sticky;top:0;z-index:20;background:#fff3dc;border-bottom:2px solid #f5b83d;padding:12px 28px;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+#banner.show{display:flex}
+
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(8,28,25,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:26px}
+.modal h3{font-size:22px;margin-bottom:18px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.fg input[type=text],.fg select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.drop{border:2px dashed #9bbcb5;border-radius:16px;padding:22px;text-align:center;background:#f5faf8;cursor:pointer;font-size:14px;color:var(--mute)}
+.drop.over,.drop:hover{border-color:var(--spo);background:#e8f5f1}
+.drop b{color:var(--ink);display:block;margin-bottom:2px;overflow-wrap:anywhere}
+.drop input{display:none}
+.bar{height:6px;background:#e1e9e6;border-radius:9px;overflow:hidden;margin:4px 0 14px;display:none}
+.bar.show{display:block}
+.bar i{display:block;height:100%;width:40%;background:var(--spo);border-radius:9px;animation:mv 1.1s infinite ease-in-out}
+@keyframes mv{0%{margin-left:-40%}100%{margin-left:100%}}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:#0e2a26;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:300;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:820px){main{padding:18px}header,nav,#banner{padding-left:16px;padding-right:16px}.shelf{grid-template-columns:1fr 1fr}.hero h2{font-size:27px}.who{display:none}.search{margin-left:0;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <h2>Dokumen Instalasi Farmasi<small>RSUD AM Parikesit</small></h2>
-    <nav id="nav">
-      <a data-view="dashboard" class="active">📊 Dashboard</a>
-      <a data-view="spo">📋 SPO <span class="badge" id="badge-spo">-</span></a>
-      <a data-view="kebijakan">⚖️ Kebijakan <span class="badge" id="badge-kebijakan">-</span></a>
-      <a data-view="pedoman">📖 Pedoman <span class="badge" id="badge-pedoman">-</span></a>
-      <a data-view="panduan">🧭 Panduan <span class="badge" id="badge-panduan">-</span></a>
-      <a data-view="riwayat">🕐 Riwayat</a>
-    </nav>
-  </aside>
-  <main class="main">
-    <div class="topbar">
-      <h1 id="pageTitle">Dashboard</h1>
-      <div class="user">👤 <span id="userRole">Memuat...</span></div>
-    </div>
-
-    <section id="view-dashboard">
-      <div class="stats" id="statsContainer"></div>
-      <div class="panel"><h3>🔔 Pemberitahuan Terbaru</h3><div id="notifList" class="loading">Memuat</div></div>
-    </section>
-
-    <section id="view-doc" style="display:none">
-      <div class="toolbar">
-        <input type="text" id="searchInput" placeholder="🔍 Cari dokumen...">
-        <button class="btn btn-primary" onclick="openUpload()">+ Upload Dokumen</button>
-      </div>
-      <div id="saveBanner"></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Dokumen</th><th>Versi</th><th>Diperbarui</th><th>Aksi</th></tr></thead>
-          <tbody id="docTableBody"><tr><td colspan="4" class="loading">Memuat</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="view-riwayat" style="display:none">
-      <div class="panel"><h3>🕐 Riwayat Aktivitas</h3><div id="historyList" class="loading">Memuat</div></div>
-    </section>
-  </main>
+<header>
+  <div class="brand">Dokumen Instalasi Farmasi<small>RSUD AM Parikesit</small></div>
+  <input class="search" id="q" type="search" placeholder="Cari judul dokumen">
+  <div class="who" id="who">Memuat…</div>
+</header>
+<nav id="tabs"></nav>
+<div id="banner">
+  <span>Sudah selesai mengedit di Google Docs?</span>
+  <button class="btn btn-main" id="btnSave">Simpan versi baru</button>
+  <button class="btn btn-ghost" id="btnCancel">Nanti saja</button>
 </div>
+<main id="view"></main>
 
-<div class="modal-overlay" id="uploadModal">
-  <div class="modal">
-    <div class="modal-head"><h3>📤 Upload Dokumen</h3><button class="close" onclick="closeModal('uploadModal')">×</button></div>
-    <div class="modal-body">
-      <div class="form-group"><label>Judul Dokumen *</label><input id="upTitle" placeholder="Contoh: SPO Pengelolaan Obat"></div>
-      <div class="form-group"><label>Kategori *</label>
-        <select id="upCategory"><option value="spo">SPO</option><option value="kebijakan">Kebijakan</option><option value="pedoman">Pedoman</option><option value="panduan">Panduan</option></select>
-      </div>
-      <div class="form-group"><label>Versi</label><input id="upVersion" value="1.0"></div>
-      <div class="form-group"><label>File (PDF / DOCX) *</label><input type="file" id="upFile" accept=".pdf,.docx,.doc"></div>
-      <div class="form-group"><label>Pemberitahuan</label><input id="upNotif" placeholder="Wajib dibaca staf"></div>
+<div class="ov" id="ov">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h3 id="mt">Upload dokumen</h3>
+    <div class="fg"><label for="upTitle">Judul dokumen</label><input type="text" id="upTitle" placeholder="Contoh: SPO Pengelolaan Obat High Alert"></div>
+    <div class="row2">
+      <div class="fg"><label for="upCat">Kategori</label><select id="upCat"></select></div>
+      <div class="fg"><label for="upVer">Versi</label><input type="text" id="upVer" value="1.0"></div>
     </div>
-    <div class="modal-foot">
-      <button class="btn btn-light" onclick="closeModal('uploadModal')">Batal</button>
-      <button class="btn btn-primary" id="btnSubmitUpload" onclick="handleUpload()">Upload</button>
+    <div class="fg"><label>File PDF atau Word (maks 15 MB)</label>
+      <label class="drop" id="drop"><b id="fname">Klik atau seret file ke sini</b><span id="fhint">PDF, DOC, DOCX</span>
+        <input type="file" id="upFile" accept=".pdf,.doc,.docx"></label></div>
+    <div class="fg"><label for="upNotif">Catatan untuk staf (opsional)</label><input type="text" id="upNotif" placeholder="Contoh: Wajib dibaca sebelum 1 Desember"></div>
+    <div class="bar" id="bar"><i></i></div>
+    <div id="stat" style="font-size:13px;color:var(--mute);margin-bottom:6px"></div>
+    <div class="foot">
+      <button class="btn btn-ghost" id="btnX">Batal</button>
+      <button class="btn btn-main" id="btnUp">Upload</button>
     </div>
   </div>
 </div>
-
 <div id="toast"></div>
 
 <script>
-let ALL_DOCS = [];
-let CURRENT_CAT = 'spo';
-let CURRENT_VIEW = 'dashboard';
-let EDITING_DOC = null;
-let SYSTEM_READY = false;
+const CATS={
+  spo:{n:'SPO',i:'📋',d:'Standar prosedur operasional'},
+  kebijakan:{n:'Kebijakan',i:'⚖️',d:'Aturan dan ketetapan'},
+  pedoman:{n:'Pedoman',i:'📖',d:'Acuan pelayanan'},
+  panduan:{n:'Panduan',i:'🧭',d:'Petunjuk kerja'}};
+const LS='farmasi_docs_v2';
+let DOCS=[],VIEW='dashboard',LOADED=false,EDIT=null,BUSY=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=c=>`style="--c:var(--${c})"`;
+const fmt=t=>{const d=new Date(t);return t&&!isNaN(d)?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-'};
+const byNew=(a,b)=>new Date(b.DiperbaruiPada)-new Date(a.DiperbaruiPada);
+const count=c=>DOCS.filter(d=>d.Kategori===c).length;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200)}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DOCS))}catch(e){}}
 
-document.querySelectorAll('#nav a').forEach(a => {
-  a.onclick = () => {
-    document.querySelectorAll('#nav a').forEach(x => x.classList.remove('active'));
-    a.classList.add('active');
-    const v = a.dataset.view;
-    CURRENT_VIEW = v;
-    if (v === 'dashboard') showDashboard();
-    else if (v === 'riwayat') showRiwayat();
-    else { CURRENT_CAT = v; showDocView(v); }
+/* ---------- Navigasi ---------- */
+function go(v){VIEW=v;$('q').value='';render()}
+function renderTabs(){
+  const items=[['dashboard','Beranda']].concat(Object.keys(CATS).map(k=>[k,CATS[k].n])).concat([['riwayat','Riwayat']]);
+  $('tabs').innerHTML=items.map(([k,n])=>`<button data-v="${k}" class="${VIEW===k?'on':''}" ${CATS[k]?col(k):''}>${n}${CATS[k]?`<span class="n">${count(k)}</span>`:''}</button>`).join('');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+
+function render(){
+  renderTabs();
+  if(VIEW==='dashboard')return viewDash();
+  if(VIEW==='riwayat')return viewHist();
+  viewCat(VIEW);
+}
+
+/* ---------- Tampilan ---------- */
+function skeleton(){return '<div class="grid">'+'<div class="skel"></div>'.repeat(6)+'</div>'}
+
+function viewDash(){
+  const recent=[...DOCS].sort(byNew).slice(0,6);
+  $('view').innerHTML=`
+  <div class="hero"><div><h2>Semua dokumen mutu farmasi, satu tempat.</h2><p>Cari, buka, dan perbarui SPO, kebijakan, pedoman, dan panduan.</p></div>
+  <button class="btn btn-main" data-act="up">+ Upload dokumen</button></div>
+  <div class="shelf">${Object.keys(CATS).map(k=>`<button class="tile" ${col(k)} data-v="${k}"><span class="ic">${CATS[k].i}</span><div><b>${LOADED||DOCS.length?count(k):'–'}</b><br><span>${CATS[k].n} · ${CATS[k].d}</span></div></button>`).join('')}</div>
+  <div class="sec-title">Terakhir diperbarui</div>
+  ${!LOADED&&!DOCS.length?skeleton():recent.length?recent.map(d=>`<button class="list-row" ${col(d.Kategori)} data-open="${esc(d.ID)}"><span class="tg">${esc((CATS[d.Kategori]||{}).n)}</span><span class="tt">${esc(d.Judul)}${d.Pemberitahuan?` <small style="font-weight:400;color:var(--mute)">· ${esc(d.Pemberitahuan)}</small>`:''}</span><span class="dt">${fmt(d.DiperbaruiPada)}</span></button>`).join(''):'<div class="empty"><b>Belum ada dokumen</b>Mulai dengan upload dokumen pertama.</div>'}`;
+}
+
+function viewCat(c){
+  const s=$('q').value.toLowerCase().trim();
+  let docs=DOCS.filter(d=>d.Kategori===c&&(!s||String(d.Judul).toLowerCase().includes(s))).sort(byNew);
+  $('view').innerHTML=`<div class="hero"><div><h2 ${col(c)}>${CATS[c].n}</h2><p>${CATS[c].d}</p></div><button class="btn btn-main" data-act="up">+ Upload ${CATS[c].n}</button></div>
+  <div style="height:20px"></div>`+(!LOADED&&!DOCS.length?skeleton():docs.length?'<div class="grid">'+docs.map(card).join('')+'</div>':`<div class="empty"><b>${s?'Tidak ada yang cocok':'Belum ada '+CATS[c].n}</b>${s?'Coba kata kunci lain.':'Klik Upload untuk menambahkan.'}</div>`);
+}
+
+function card(d){
+  const pdf=String(d.FileType)==='pdf',canEdit=!pdf;
+  return `<div class="card" ${col(d.Kategori)}><div class="ft ${pdf?'':'doc'}">${pdf?'PDF':'DOC'}</div><div style="flex:1;min-width:0">
+  <div class="t">${esc(d.Judul)}</div><div class="m">Versi ${esc(d.Versi)} · ${fmt(d.DiperbaruiPada)}</div>
+  ${d.Pemberitahuan?`<div class="nt">${esc(d.Pemberitahuan)}</div>`:''}
+  <div class="acts"><button data-open="${esc(d.ID)}">Lihat</button>${canEdit?`<button data-edit="${esc(d.ID)}">Edit</button>`:''}<button class="del" data-del="${esc(d.ID)}">Hapus</button></div></div></div>`;
+}
+
+function viewHist(){
+  $('view').innerHTML='<div class="hero"><div><h2>Riwayat</h2><p>100 aktivitas terakhir.</p></div></div><div style="height:16px"></div><div id="hl">'+skeleton()+'</div>';
+  google.script.run.withSuccessHandler(h=>{
+    if(VIEW!=='riwayat')return;
+    const colr={UPLOAD:'#2f5fd0',EDIT:'#c96a05',HAPUS:'#d33f3f'};
+    $('hl').innerHTML=(h&&h.length)?h.map(x=>`<div class="hist"><i style="background:${colr[x.Aksi]||'#999'}"></i><div style="flex:1"><b>${esc(x.Aksi)}</b> · ${esc(x.Keterangan)} <span style="color:var(--mute)">(${esc(x.Oleh)})</span></div><div style="color:var(--mute);white-space:nowrap">${fmt(x.Pada)}</div></div>`).join(''):'<div class="empty"><b>Belum ada riwayat</b></div>';
+  }).withFailureHandler(e=>{$('hl').innerHTML='<div class="empty"><b>Gagal memuat riwayat</b>'+esc(e.message)+'</div>'}).getHistory();
+}
+
+/* ---------- Aksi klik (delegasi) ---------- */
+$('view').onclick=e=>{
+  const t=e.target.closest('[data-v],[data-act],[data-open],[data-edit],[data-del]');if(!t)return;
+  if(t.dataset.v)return go(t.dataset.v);
+  if(t.dataset.act==='up')return openUp();
+  const id=t.dataset.open||t.dataset.edit||t.dataset.del,d=DOCS.find(x=>x.ID===id);if(!d)return;
+  if(t.dataset.open)return window.open(d.FileUrl,'_blank');
+  if(t.dataset.edit)return editDoc(d,t);
+  if(t.dataset.del)return delDoc(d);
+};
+$('q').addEventListener('input',()=>{if(CATS[VIEW])viewCat(VIEW)});
+
+/* ---------- Upload ---------- */
+$('upCat').innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k].n}</option>`).join('');
+function openUp(){
+  $('upTitle').value='';$('upVer').value='1.0';$('upNotif').value='';$('upFile').value='';
+  $('fname').textContent='Klik atau seret file ke sini';$('fhint').textContent='PDF, DOC, DOCX';
+  $('upCat').value=CATS[VIEW]?VIEW:'spo';setBusy(false);$('ov').classList.add('show');$('upTitle').focus();
+}
+function closeUp(){if(!BUSY)$('ov').classList.remove('show')}
+function setBusy(b,msg){BUSY=b;$('btnUp').disabled=b;$('btnUp').textContent=b?'Mengunggah…':'Upload';$('bar').classList.toggle('show',b);$('stat').textContent=msg||''}
+$('btnX').onclick=closeUp;
+$('ov').addEventListener('mousedown',e=>{if(e.target===$('ov'))closeUp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeUp()});
+function pick(f){if(!f)return;$('fname').textContent=f.name;$('fhint').textContent=(f.size/1048576).toFixed(1)+' MB'}
+$('upFile').onchange=e=>pick(e.target.files[0]);
+['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+$('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){$('upFile').files=e.dataTransfer.files;pick(f)}});
+
+$('btnUp').onclick=()=>{
+  const title=$('upTitle').value.trim(),file=$('upFile').files[0];
+  if(!title||!file)return toast('Isi judul dan pilih file dulu');
+  if(file.size>15*1048576)return toast('File lebih dari 15 MB. Kompres dulu supaya upload cepat.');
+  setBusy(true,'Membaca file…');
+  const r=new FileReader();
+  r.onerror=()=>{setBusy(false);toast('File tidak bisa dibaca')};
+  r.onload=ev=>{
+    setBusy(true,'Mengirim ke Google Drive… jangan tutup halaman ini');
+    const ext=file.name.split('.').pop().toLowerCase();
+    const cat=$('upCat').value;
+    google.script.run
+      .withSuccessHandler(res=>{
+        setBusy(false);
+        if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
+        $('ov').classList.remove('show');
+        DOCS.unshift(res.doc);saveLocal();VIEW=cat;render();toast('Dokumen berhasil diupload');
+      })
+      .withFailureHandler(err=>{setBusy(false);toast('Gagal: '+err.message)})
+      .uploadDocument({title,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
+        fileType:ext==='pdf'?'pdf':'docx',fileName:file.name,mime:file.type,base64:ev.target.result.split(',')[1]});
   };
-});
+  r.readAsDataURL(file);
+};
 
-function showSection(id) {
-  ['dashboard','doc','riwayat'].forEach(s => document.getElementById('view-' + s).style.display = 'none');
-  document.getElementById('view-' + id).style.display = 'block';
+/* ---------- Edit & hapus ---------- */
+function editDoc(d,btn){
+  btn.disabled=true;btn.textContent='Membuka…';
+  const done=()=>{btn.disabled=false;btn.textContent='Edit'};
+  google.script.run.withSuccessHandler(res=>{
+    done();
+    if(!res.success)return toast('Gagal: '+res.message);
+    EDIT={id:d.ID,gdocId:res.gdocId};window.open(res.url,'_blank');$('banner').classList.add('show');
+  }).withFailureHandler(e=>{done();toast('Gagal: '+e.message)}).getEditableDocUrl(d.ID);
+}
+$('btnCancel').onclick=()=>$('banner').classList.remove('show');
+$('btnSave').onclick=()=>{
+  if(!EDIT)return;
+  $('btnSave').disabled=true;
+  google.script.run.withSuccessHandler(res=>{
+    $('btnSave').disabled=false;
+    if(!res.success)return toast('Gagal: '+res.message);
+    const d=DOCS.find(x=>x.ID===EDIT.id);
+    if(d){d.Versi=res.newVersion;d.FileId=res.fileId;d.FileUrl=res.fileUrl;d.DiperbaruiPada=res.updated}
+    saveLocal();$('banner').classList.remove('show');render();toast('Versi baru tersimpan: v'+res.newVersion);
+  }).withFailureHandler(e=>{$('btnSave').disabled=false;toast('Gagal: '+e.message)}).saveEditedVersion(EDIT.id,EDIT.gdocId);
+};
+function delDoc(d){
+  if(!confirm('Hapus "'+d.Judul+'" dari daftar?'))return;
+  const backup=DOCS.slice();
+  DOCS=DOCS.filter(x=>x.ID!==d.ID);saveLocal();render();toast('Dokumen dihapus'); // langsung tampil, tidak menunggu server
+  google.script.run.withSuccessHandler(r=>{if(!r.success){DOCS=backup;saveLocal();render();toast('Gagal menghapus: '+r.message)}})
+    .withFailureHandler(e=>{DOCS=backup;saveLocal();render();toast('Gagal menghapus: '+e.message)}).deleteDocument(d.ID);
 }
 
-function showDashboard() {
-  document.getElementById('pageTitle').textContent = 'Dashboard';
-  showSection('dashboard');
-  renderStats(); renderNotifs();
-}
-
-function showDocView(cat) {
-  const t = {spo:'SPO',kebijakan:'Kebijakan',pedoman:'Pedoman',panduan:'Panduan'};
-  document.getElementById('pageTitle').textContent = t[cat] || cat;
-  showSection('doc');
-  document.getElementById('searchInput').value = '';
-  renderTable();
-}
-
-function showRiwayat() {
-  document.getElementById('pageTitle').textContent = 'Riwayat Aktivitas';
-  showSection('riwayat');
-  renderHistory();
-}
-
-function renderStats() {
-  const cats = ['spo','kebijakan','pedoman','panduan'];
-  const labels = {spo:'SPO',kebijakan:'Kebijakan',pedoman:'Pedoman',panduan:'Panduan'};
-  const colors = {spo:'#0f766e',kebijakan:'#2563eb',pedoman:'#f59e0b',panduan:'#7e22ce'};
-  document.getElementById('statsContainer').innerHTML = cats.map(c => {
-    const n = ALL_DOCS.filter(d => d.Kategori === c).length;
-    return `<div class="stat-card" style="border-left-color:${colors[c]}" onclick="navTo('${c}')">
-      <h3>${labels[c]}</h3><div class="num" style="color:${colors[c]}">${n}</div></div>`;
-  }).join('');
-  cats.forEach(c => document.getElementById('badge-' + c).textContent = ALL_DOCS.filter(d => d.Kategori === c).length);
-}
-
-function navTo(cat) {
-  document.querySelectorAll('#nav a').forEach(x => x.classList.remove('active'));
-  document.querySelector(`#nav a[data-view="${cat}"]`).classList.add('active');
-  CURRENT_CAT = cat; CURRENT_VIEW = cat;
-  showDocView(cat);
-}
-
-function renderNotifs() {
-  const el = document.getElementById('notifList');
-  if (!ALL_DOCS.length) { el.innerHTML = '<div class="empty">Belum ada dokumen</div>'; return; }
-  const recent = [...ALL_DOCS].sort((a,b) => new Date(b.DiperbaruiPada) - new Date(a.DiperbaruiPada)).slice(0,5);
-  el.innerHTML = recent.map(d => `<div class="notif-item"><div class="dot"></div>
-    <div><b>${d.Judul}</b> — ${d.Pemberitahuan || 'Dokumen diperbarui'}</div>
-    <div class="time">${fmtDate(d.DiperbaruiPada)}</div></div>`).join('');
-}
-
-function renderTable() {
-  const search = (document.getElementById('searchInput').value || '').toLowerCase();
-  let docs = ALL_DOCS.filter(d => d.Kategori === CURRENT_CAT);
-  if (search) docs = docs.filter(d => String(d.Judul).toLowerCase().includes(search));
-  docs.sort((a,b) => new Date(b.DiperbaruiPada) - new Date(a.DiperbaruiPada));
-
-  const tb = document.getElementById('docTableBody');
-  if (!docs.length) { tb.innerHTML = '<tr><td colspan="4"><div class="empty">📄 Belum ada dokumen</div></td></tr>'; return; }
-  const tagMap = {spo:'tag-spo',kebijakan:'tag-kebijakan',pedoman:'tag-pedoman',panduan:'tag-panduan'};
-  tb.innerHTML = docs.map(d => `<tr>
-    <td><span class="tag ${tagMap[d.Kategori]}">${d.Kategori.toUpperCase()}</span> <b style="margin-left:8px">${d.Judul}</b></td>
-    <td>v${d.Versi}</td><td>${fmtDate(d.DiperbaruiPada)}</td>
-    <td><div class="actions">
-      <button onclick="window.open('${d.FileUrl}','_blank')">👁 Lihat</button>
-      ${(d.FileType === 'docx' || d.FileType === 'doc') ? `<button onclick="editDoc('${d.ID}',this)">✏️ Edit</button>` : ''}
-      <button class="del" onclick="hapusDoc('${d.ID}')">🗑</button>
-    </div></td></tr>`).join('');
-}
-
-function renderHistory() {
-  google.script.run.withSuccessHandler(data => {
-    const el = document.getElementById('historyList');
-    if (!data || !data.length) { el.innerHTML = '<div class="empty">Belum ada riwayat</div>'; return; }
-    el.innerHTML = data.map(h => {
-      const color = h.Aksi === 'UPLOAD' ? '#3b82f6' : h.Aksi === 'EDIT' ? '#f59e0b' : '#ef4444';
-      return `<div class="notif-item"><div class="dot" style="background:${color}"></div>
-        <div><b>${h.Aksi}</b> — ${h.Keterangan} <span style="color:#64748b">(${h.Oleh})</span></div>
-        <div class="time">${fmtDate(h.Pada)}</div></div>`;
-    }).join('');
-  }).getHistory();
-}
-
-function openUpload() {
-  // Langsung buka modal upload tanpa menunggu loading
-  document.getElementById('upTitle').value = '';  
-  document.getElementById('upVersion').value = '1.0';
-  document.getElementById('upNotif').value = '';
-  document.getElementById('upFile').value = '';
-  document.getElementById('upCategory').value = CURRENT_CAT;
-  document.getElementById('uploadModal').classList.add('show');
-}
-
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-
-function handleUpload() {
-  const title = document.getElementById('upTitle').value.trim();
-  const cat = document.getElementById('upCategory').value;
-  const version = document.getElementById('upVersion').value.trim() || '1.0';
-  const notif = document.getElementById('upNotif').value.trim();
-  const file = document.getElementById('upFile').files[0];
-  if (!title || !file) return toast('Judul dan File wajib diisi');
-
-  const btn = document.getElementById('btnSubmitUpload');
-  btn.disabled = true; btn.textContent = '⏳ Mengunggah...';
-
-  const reader = new FileReader();
-  reader.onload = e => {
-    const base64 = e.target.result.split(',')[1];
-    const byteChars = atob(base64);
-    const byteNums = new Array(byteChars.length);
-    for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
-    const blob = new Blob([new Uint8Array(byteNums)], { type: file.type });
-    const formObj = { title, category: cat, version, notif, fileType: file.name.split('.').pop().toLowerCase() === 'pdf' ? 'pdf' : 'docx', fileName: file.name };
-
-    google.script.run.withSuccessHandler(res => {
-      btn.disabled = false; btn.textContent = 'Upload';
-      if (res.success) { closeModal('uploadModal'); toast('✅ Berhasil diupload'); refreshData(); }
-      else toast('❌ ' + res.message);
-    }).uploadDocument(formObj, blob);
-  };
-  reader.readAsDataURL(file);
-}
-
-function editDoc(docId, btnEl) {
-  btnEl.disabled = true; btnEl.textContent = '⏳ Membuka...';
-  google.script.run.withSuccessHandler(res => {
-    btnEl.disabled = false; btnEl.textContent = '✏️ Edit';
-    if (res.success) {
-      EDITING_DOC = { id: docId, gdocId: res.gdocId };
-      window.open(res.url, '_blank');
-      showSaveBanner();
-    } else toast('❌ ' + res.message);
-  }).getEditableDocUrl(docId);
-}
-
-function showSaveBanner() {
-  document.getElementById('saveBanner').innerHTML = `<div class="highlight-row">
-    <span>✅ Selesai edit di Google Docs?</span>
-    <button class="btn btn-primary" onclick="simpanVersiBaru()">💾 Simpan Versi Baru</button>
-    <button class="btn btn-light" onclick="document.getElementById('saveBanner').innerHTML=''">Batal</button>
-  </div>`;
-}
-
-function simpanVersiBaru() {
-  if (!EDITING_DOC) return;
-  google.script.run.withSuccessHandler(res => {
-    if (res.success) { toast('✅ Versi baru tersimpan: v' + res.newVersion); document.getElementById('saveBanner').innerHTML=''; refreshData(); }
-    else toast('❌ ' + res.message);
-  }).saveEditedVersion(EDITING_DOC.id, EDITING_DOC.gdocId);
-}
-
-function hapusDoc(id) {
-  if (!confirm('Hapus dokumen ini dari daftar?')) return;
-  google.script.run.withSuccessHandler(() => { toast('Dokumen dihapus'); refreshData(); }).deleteDocument(id);
-}
-
-function refreshData() {
-  google.script.run.withSuccessHandler(data => {
-    ALL_DOCS = data || [];
-    if (CURRENT_VIEW === 'dashboard') { renderStats(); renderNotifs(); }
-    else if (['spo','kebijakan','pedoman','panduan'].includes(CURRENT_VIEW)) renderTable();
-    else if (CURRENT_VIEW === 'riwayat') renderHistory();
-  }).getDocuments();
-}
-
-function fmtDate(ts) {
-  if (!ts) return '-';
-  const d = new Date(ts);
-  return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
-}
-
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
-
-document.getElementById('searchInput').addEventListener('input', renderTable);
-
-document.addEventListener('DOMContentLoaded', () => {
-  google.script.run.withSuccessHandler(status => {
-    SYSTEM_READY = status.ready;
-    if (status.ready) {
-      document.getElementById('userRole').textContent = status.user;
-      refreshData();
-    } else {
-      document.getElementById('userRole').textContent = 'Error';
-      document.getElementById('notifList').innerHTML = `<div class="empty" style="color:red">Sistem gagal dimuat: ${status.message}</div>`;
-    }
-  }).getSystemStatus();
-});
+/* ---------- Mulai: tampilkan cache lokal dulu, lalu segarkan dari server ---------- */
+try{const c=localStorage.getItem(LS);if(c)DOCS=JSON.parse(c)}catch(e){}
+render();
+google.script.run.withSuccessHandler(r=>{
+  if(!r||!r.ok){$('who').textContent='Error';return toast('Sistem gagal dimuat: '+((r&&r.message)||''))}
+  LOADED=true;DOCS=r.docs||[];$('who').textContent=r.user;saveLocal();
+  if(VIEW!=='riwayat')render();
+}).withFailureHandler(e=>{$('who').textContent='Error';toast('Gagal terhubung: '+e.message)}).getInit();
 </script>
 </body>
 </html>
