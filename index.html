@@ -236,8 +236,8 @@ function renderHistory() {
 }
 
 function openUpload() {
-  if (!SYSTEM_READY) return toast('Memuat sistem, harap tunggu...');
-  document.getElementById('upTitle').value = '';
+  // Langsung buka modal upload tanpa menunggu loading
+  document.getElementById('upTitle').value = '';  
   document.getElementById('upVersion').value = '1.0';
   document.getElementById('upNotif').value = '';
   document.getElementById('upFile').value = '';
