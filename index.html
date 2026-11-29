@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dokumen Instalasi Farmasi RSUD AM Parikesit</title>
+<title>Dokumen Farmasi RSAM</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
   body{background:#f0f4f8;color:#1e293b}
@@ -11,83 +11,59 @@
   .sidebar{width:260px;background:linear-gradient(180deg,#0f766e,#134e4a);color:#fff;padding:20px 0;position:fixed;height:100vh;overflow-y:auto;z-index:10}
   .sidebar h2{font-size:15px;padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,.2);line-height:1.4}
   .sidebar h2 small{display:block;font-size:11px;opacity:.8;margin-top:4px;font-weight:400}
-  .sidebar nav a{display:flex;align-items:center;gap:12px;padding:12px 20px;color:#d1fae5;text-decoration:none;font-size:13px;cursor:pointer;transition:.2s}
+  .sidebar nav a{display:flex;align-items:center;gap:12px;padding:12px 20px;color:#d1fae5;text-decoration:none;font-size:13px;cursor:pointer}
   .sidebar nav a:hover,.sidebar nav a.active{background:rgba(255,255,255,.15);color:#fff;border-left:4px solid #5eead4}
   .sidebar nav a .badge{margin-left:auto;background:#f59e0b;color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
   .main{margin-left:260px;flex:1;padding:24px;width:calc(100% - 260px)}
   .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
-  .topbar h1{font-size:22px;color:#0f172a}
+  .topbar h1{font-size:22px}
   .topbar .user{background:#fff;padding:8px 16px;border-radius:8px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px}
   .stat-card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:4px solid #0f766e;cursor:pointer;transition:.2s}
-  .stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
-  .stat-card h3{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .stat-card:hover{transform:translateY(-2px)}
+  .stat-card h3{font-size:11px;color:#64748b;text-transform:uppercase;margin-bottom:8px}
   .stat-card .num{font-size:26px;font-weight:700;color:#0f766e}
-  .stat-card .sub{font-size:11px;color:#94a3b8;margin-top:4px}
   .panel{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .panel h3{font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .panel h3{font-size:14px;margin-bottom:14px}
   .notif-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px;align-items:flex-start}
   .notif-item:last-child{border:none}
   .notif-item .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-top:6px;flex-shrink:0}
   .notif-item .time{margin-left:auto;color:#94a3b8;font-size:11px;white-space:nowrap}
-  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
   .toolbar input,.toolbar select{padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff}
   .toolbar input{flex:1;min-width:180px}
-  .btn{padding:9px 16px;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.2s;text-decoration:none}
-  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn{padding:9px 16px;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .btn:disabled{opacity:.6}
   .btn-primary{background:#0f766e;color:#fff}
-  .btn-primary:hover:not(:disabled){background:#134e4a}
-  .btn-warning{background:#f59e0b;color:#fff}
-  .btn-warning:hover:not(:disabled){background:#d97706}
-  .btn-danger{background:#ef4444;color:#fff}
-  .btn-danger:hover:not(:disabled){background:#dc2626}
   .btn-light{background:#fff;color:#334155;border:1px solid #cbd5e1}
-  .btn-light:hover:not(:disabled){background:#f1f5f9}
   .table-wrap{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  thead{background:#f8fafc}
-  th{text-align:left;padding:12px;font-weight:600;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid #e2e8f0}
+  th{text-align:left;padding:12px;font-weight:600;color:#475569;background:#f8fafc;font-size:11px;border-bottom:2px solid #e2e8f0}
   td{padding:12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
   tbody tr:hover{background:#f8fafc}
   .tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
-  .tag-spo{background:#ecfdf5;color:#047857}
-  .tag-kebijakan{background:#eff6ff;color:#1d4ed8}
-  .tag-pedoman{background:#fef3c7;color:#b45309}
-  .tag-panduan{background:#f3e8ff;color:#7e22ce}
-  .actions{display:flex;gap:6px;flex-wrap:wrap}
-  .actions button{padding:5px 10px;font-size:11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;transition:.2s}
+  .tag-spo{background:#ecfdf5;color:#047857}.tag-kebijakan{background:#eff6ff;color:#1d4ed8}
+  .tag-pedoman{background:#fef3c7;color:#b45309}.tag-panduan{background:#f3e8ff;color:#7e22ce}
+  .actions{display:flex;gap:6px}
+  .actions button{padding:5px 10px;font-size:11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
   .actions button:hover{background:#f1f5f9}
   .actions .del{color:#dc2626;border-color:#fecaca}
-  .actions .del:hover{background:#fef2f2}
   .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
   .modal-overlay.show{display:flex}
-  .modal{background:#fff;border-radius:12px;width:100%;max-width:700px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column}
   .modal-head{padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
-  .modal-head h3{font-size:15px}
-  .modal-head .close{background:none;border:none;font-size:24px;cursor:pointer;color:#64748b;line-height:1}
-  .modal-body{padding:20px;overflow-y:auto;flex:1}
+  .modal-head .close{background:none;border:none;font-size:24px;cursor:pointer;color:#64748b}
+  .modal-body{padding:20px;overflow-y:auto}
   .modal-foot{padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px}
   .form-group{margin-bottom:14px}
   .form-group label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px}
-  .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit}
+  .form-group input,.form-group select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px}
   .empty{text-align:center;padding:40px;color:#94a3b8;font-size:13px}
-  #toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:14px 20px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(20px);transition:.3s;z-index:2000;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  #toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:14px 20px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(20px);transition:.3s;z-index:2000}
   #toast.show{opacity:1;transform:translateY(0)}
   .loading{text-align:center;padding:40px;color:#64748b;font-size:13px}
-  .loading::after{content:'';display:inline-block;width:16px;height:16px;border:2px solid #cbd5e1;border-top-color:#0f766e;border-radius:50%;animation:spin .8s linear infinite;margin-left:8px;vertical-align:middle}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .highlight-row{background:#fef3c7;padding:14px;text-align:center;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-  .error-box{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:16px;border-radius:8px;font-size:13px;line-height:1.6}
-  .error-box code{background:#fee2e2;padding:2px 6px;border-radius:4px;font-size:12px}
-  .success-box{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:16px;border-radius:8px;font-size:13px;line-height:1.6}
-  @media(max-width:768px){
-    .sidebar{width:100%;height:auto;position:relative}
-    .main{margin-left:0;width:100%}
-    .app{flex-direction:column}
-    table{font-size:12px}
-    th,td{padding:8px}
-    .topbar h1{font-size:18px}
-  }
+  .highlight-row{background:#fef3c7;padding:14px;text-align:center;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px}
+  @media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}.main{margin-left:0;width:100%}.app{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -101,37 +77,23 @@
       <a data-view="pedoman">📖 Pedoman <span class="badge" id="badge-pedoman">-</span></a>
       <a data-view="panduan">🧭 Panduan <span class="badge" id="badge-panduan">-</span></a>
       <a data-view="riwayat">🕐 Riwayat</a>
-      <a data-view="admin">⚙️ Admin</a>
     </nav>
   </aside>
-
   <main class="main">
     <div class="topbar">
       <h1 id="pageTitle">Dashboard</h1>
       <div class="user">👤 <span id="userRole">Memuat...</span></div>
     </div>
 
-    <!-- STATUS BANNER -->
-    <div id="statusBanner" style="display:none;margin-bottom:20px"></div>
-
-    <!-- DASHBOARD -->
     <section id="view-dashboard">
       <div class="stats" id="statsContainer"></div>
       <div class="panel"><h3>🔔 Pemberitahuan Terbaru</h3><div id="notifList" class="loading">Memuat</div></div>
-      <div class="panel"><h3>🕐 Dokumen Terbaru</h3><div id="recentList" class="loading">Memuat</div></div>
     </section>
 
-    <!-- DOC LIST -->
     <section id="view-doc" style="display:none">
       <div class="toolbar">
         <input type="text" id="searchInput" placeholder="🔍 Cari dokumen...">
-        <select id="sortSelect">
-          <option value="newest">Terbaru</option>
-          <option value="oldest">Terlama</option>
-          <option value="title">Judul A-Z</option>
-          <option value="titleDesc">Judul Z-A</option>
-        </select>
-        <button class="btn btn-primary" id="btnUpload" onclick="openUpload()">+ Upload Dokumen</button>
+        <button class="btn btn-primary" onclick="openUpload()">+ Upload Dokumen</button>
       </div>
       <div id="saveBanner"></div>
       <div class="table-wrap">
@@ -142,70 +104,23 @@
       </div>
     </section>
 
-    <!-- RIWAYAT -->
     <section id="view-riwayat" style="display:none">
-      <div class="panel">
-        <h3>🕐 Semua Riwayat Aktivitas</h3>
-        <div id="historyList" class="loading">Memuat</div>
-      </div>
-    </section>
-
-    <!-- ADMIN -->
-    <section id="view-admin" style="display:none">
-      <div class="panel">
-        <h3>⚙️ Panel Admin</h3>
-        <p style="font-size:13px;color:#64748b;margin-bottom:16px">
-          Kelola dokumen dan folder Drive. Untuk mengubah akses user, atur melalui Google Drive sharing.
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn-primary" onclick="refreshData(true)">🔄 Muat Ulang Data</button>
-          <button class="btn btn-warning" onclick="openDriveFolder()">📁 Buka Folder Drive</button>
-          <button class="btn btn-light" onclick="checkStatus(true)">🔍 Cek Status Sistem</button>
-        </div>
-      </div>
-      <div class="panel">
-        <h3>ℹ️ Informasi Sistem</h3>
-        <div id="systemInfo" style="font-size:13px;line-height:1.8;color:#475569">
-          <div class="loading">Memuat</div>
-        </div>
-      </div>
+      <div class="panel"><h3>🕐 Riwayat Aktivitas</h3><div id="historyList" class="loading">Memuat</div></div>
     </section>
   </main>
 </div>
 
-<!-- MODAL UPLOAD -->
 <div class="modal-overlay" id="uploadModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3>📤 Upload Dokumen</h3>
-      <button class="close" onclick="closeModal('uploadModal')">×</button>
-    </div>
+    <div class="modal-head"><h3>📤 Upload Dokumen</h3><button class="close" onclick="closeModal('uploadModal')">×</button></div>
     <div class="modal-body">
-      <div class="form-group">
-        <label>Judul Dokumen *</label>
-        <input id="upTitle" placeholder="Contoh: SPO Pengelolaan Obat">
+      <div class="form-group"><label>Judul Dokumen *</label><input id="upTitle" placeholder="Contoh: SPO Pengelolaan Obat"></div>
+      <div class="form-group"><label>Kategori *</label>
+        <select id="upCategory"><option value="spo">SPO</option><option value="kebijakan">Kebijakan</option><option value="pedoman">Pedoman</option><option value="panduan">Panduan</option></select>
       </div>
-      <div class="form-group">
-        <label>Kategori *</label>
-        <select id="upCategory">
-          <option value="spo">SPO</option>
-          <option value="kebijakan">Kebijakan</option>
-          <option value="pedoman">Pedoman</option>
-          <option value="panduan">Panduan</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Versi</label>
-        <input id="upVersion" value="1.0">
-      </div>
-      <div class="form-group">
-        <label>File (PDF / DOCX) *</label>
-        <input type="file" id="upFile" accept=".pdf,.docx,.doc">
-      </div>
-      <div class="form-group">
-        <label>Pemberitahuan</label>
-        <input id="upNotif" placeholder="Contoh: Wajib dibaca seluruh staf">
-      </div>
+      <div class="form-group"><label>Versi</label><input id="upVersion" value="1.0"></div>
+      <div class="form-group"><label>File (PDF / DOCX) *</label><input type="file" id="upFile" accept=".pdf,.docx,.doc"></div>
+      <div class="form-group"><label>Pemberitahuan</label><input id="upNotif" placeholder="Wajib dibaca staf"></div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-light" onclick="closeModal('uploadModal')">Batal</button>
@@ -217,71 +132,12 @@
 <div id="toast"></div>
 
 <script>
-// ============================================================
-// STATE GLOBAL
-// ============================================================
 let ALL_DOCS = [];
 let CURRENT_CAT = 'spo';
 let CURRENT_VIEW = 'dashboard';
 let EDITING_DOC = null;
 let SYSTEM_READY = false;
-const ROOT_FOLDER_ID = '1VlOAI1mhybluSKX4BHhbU6WL4RBuwR88';
 
-// ============================================================
-// CEK STATUS SISTEM SAAT LOAD
-// ============================================================
-function checkStatus(manual) {
-  google.script.run
-    .withSuccessHandler(status => {
-      SYSTEM_READY = status.ready;
-      const banner = document.getElementById('statusBanner');
-      const info = document.getElementById('systemInfo');
-
-      if (!status.ready) {
-        banner.style.display = 'block';
-        banner.innerHTML = `<div class="error-box">
-          <b>⚠️ Sistem Belum Siap</b><br>
-          ${escapeHtml(status.message)}<br><br>
-          <b>Cara memperbaiki:</b><br>
-          1. Buka editor Apps Script Anda<br>
-          2. Pilih fungsi <code>setup</code> dari dropdown<br>
-          3. Klik <b>Run</b> → izinkan akses<br>
-          4. Refresh halaman ini
-        </div>`;
-        if (info) info.innerHTML = '<div class="error-box">Sistem belum siap. Jalankan setup().</div>';
-        document.getElementById('notifList').innerHTML = '<div class="empty">Sistem belum siap</div>';
-        document.getElementById('recentList').innerHTML = '<div class="empty">Sistem belum siap</div>';
-        document.getElementById('docTableBody').innerHTML = '<tr><td colspan="4"><div class="empty">Sistem belum siap</div></td></tr>';
-        document.getElementById('btnUpload').style.display = 'none';
-        return;
-      }
-
-      banner.style.display = 'none';
-      if (info) {
-        info.innerHTML = `
-          <div class="success-box" style="margin-bottom:12px">✅ Sistem siap digunakan</div>
-          <div><b>Spreadsheet:</b> <a href="${status.spreadsheetUrl}" target="_blank">${escapeHtml(status.spreadsheetName)}</a></div>
-          <div><b>Folder Drive:</b> <a href="https://drive.google.com/drive/folders/${ROOT_FOLDER_ID}" target="_blank">Buka Folder</a></div>
-          <div><b>Login sebagai:</b> ${escapeHtml(status.user)}</div>
-          <div><b>Total Dokumen:</b> <span id="infoTotal">-</span></div>
-        `;
-      }
-      document.getElementById('userRole').textContent = status.user || 'User';
-      document.getElementById('btnUpload').style.display = 'inline-flex';
-      if (manual) toast('✅ Sistem siap');
-      refreshData();
-    })
-    .withFailureHandler(err => {
-      const banner = document.getElementById('statusBanner');
-      banner.style.display = 'block';
-      banner.innerHTML = `<div class="error-box"><b>❌ Gagal cek status:</b> ${escapeHtml(err.message)}</div>`;
-    })
-    .getSystemStatus();
-}
-
-// ============================================================
-// NAVIGASI
-// ============================================================
 document.querySelectorAll('#nav a').forEach(a => {
   a.onclick = () => {
     document.querySelectorAll('#nav a').forEach(x => x.classList.remove('active'));
@@ -290,24 +146,19 @@ document.querySelectorAll('#nav a').forEach(a => {
     CURRENT_VIEW = v;
     if (v === 'dashboard') showDashboard();
     else if (v === 'riwayat') showRiwayat();
-    else if (v === 'admin') showAdmin();
     else { CURRENT_CAT = v; showDocView(v); }
   };
 });
 
 function showSection(id) {
-  ['dashboard','doc','riwayat','admin'].forEach(s => {
-    const el = document.getElementById('view-' + s);
-    if (el) el.style.display = 'none';
-  });
-  const target = document.getElementById('view-' + id);
-  if (target) target.style.display = 'block';
+  ['dashboard','doc','riwayat'].forEach(s => document.getElementById('view-' + s).style.display = 'none');
+  document.getElementById('view-' + id).style.display = 'block';
 }
 
 function showDashboard() {
   document.getElementById('pageTitle').textContent = 'Dashboard';
   showSection('dashboard');
-  renderStats(); renderNotifs(); renderRecent();
+  renderStats(); renderNotifs();
 }
 
 function showDocView(cat) {
@@ -324,15 +175,6 @@ function showRiwayat() {
   renderHistory();
 }
 
-function showAdmin() {
-  document.getElementById('pageTitle').textContent = 'Admin';
-  showSection('admin');
-  checkStatus(false);
-}
-
-// ============================================================
-// RENDER FUNCTIONS
-// ============================================================
 function renderStats() {
   const cats = ['spo','kebijakan','pedoman','panduan'];
   const labels = {spo:'SPO',kebijakan:'Kebijakan',pedoman:'Pedoman',panduan:'Panduan'};
@@ -340,21 +182,14 @@ function renderStats() {
   document.getElementById('statsContainer').innerHTML = cats.map(c => {
     const n = ALL_DOCS.filter(d => d.Kategori === c).length;
     return `<div class="stat-card" style="border-left-color:${colors[c]}" onclick="navTo('${c}')">
-      <h3>${labels[c]}</h3>
-      <div class="num" style="color:${colors[c]}">${n}</div>
-      <div class="sub">Total dokumen</div>
-    </div>`;
+      <h3>${labels[c]}</h3><div class="num" style="color:${colors[c]}">${n}</div></div>`;
   }).join('');
-  cats.forEach(c => {
-    const el = document.getElementById('badge-' + c);
-    if (el) el.textContent = ALL_DOCS.filter(d => d.Kategori === c).length;
-  });
+  cats.forEach(c => document.getElementById('badge-' + c).textContent = ALL_DOCS.filter(d => d.Kategori === c).length);
 }
 
 function navTo(cat) {
   document.querySelectorAll('#nav a').forEach(x => x.classList.remove('active'));
-  const link = document.querySelector(`#nav a[data-view="${cat}"]`);
-  if (link) link.classList.add('active');
+  document.querySelector(`#nav a[data-view="${cat}"]`).classList.add('active');
   CURRENT_CAT = cat; CURRENT_VIEW = cat;
   showDocView(cat);
 }
@@ -363,82 +198,45 @@ function renderNotifs() {
   const el = document.getElementById('notifList');
   if (!ALL_DOCS.length) { el.innerHTML = '<div class="empty">Belum ada dokumen</div>'; return; }
   const recent = [...ALL_DOCS].sort((a,b) => new Date(b.DiperbaruiPada) - new Date(a.DiperbaruiPada)).slice(0,5);
-  el.innerHTML = recent.map(d => `<div class="notif-item">
-    <div class="dot"></div>
-    <div><b>${escapeHtml(d.Judul)}</b> — ${escapeHtml(d.Pemberitahuan || 'Dokumen ' + String(d.Kategori).toUpperCase() + ' diperbarui')}</div>
-    <div class="time">${fmtDate(d.DiperbaruiPada)}</div>
-  </div>`).join('');
-}
-
-function renderRecent() {
-  const el = document.getElementById('recentList');
-  if (!ALL_DOCS.length) { el.innerHTML = '<div class="empty">Belum ada dokumen</div>'; return; }
-  const recent = [...ALL_DOCS].sort((a,b) => new Date(b.DiperbaruiPada) - new Date(a.DiperbaruiPada)).slice(0,5);
-  el.innerHTML = recent.map(d => `<div class="notif-item">
-    <div class="dot" style="background:#10b981"></div>
-    <div><b>${escapeHtml(d.Judul)}</b> — v${d.Versi}</div>
-    <div class="time">${fmtDate(d.DiperbaruiPada)}</div>
-  </div>`).join('');
+  el.innerHTML = recent.map(d => `<div class="notif-item"><div class="dot"></div>
+    <div><b>${d.Judul}</b> — ${d.Pemberitahuan || 'Dokumen diperbarui'}</div>
+    <div class="time">${fmtDate(d.DiperbaruiPada)}</div></div>`).join('');
 }
 
 function renderTable() {
   const search = (document.getElementById('searchInput').value || '').toLowerCase();
-  const sort = document.getElementById('sortSelect').value;
   let docs = ALL_DOCS.filter(d => d.Kategori === CURRENT_CAT);
   if (search) docs = docs.filter(d => String(d.Judul).toLowerCase().includes(search));
-  if (sort === 'newest') docs.sort((a,b) => new Date(b.DiperbaruiPada) - new Date(a.DiperbaruiPada));
-  else if (sort === 'oldest') docs.sort((a,b) => new Date(a.DiperbaruiPada) - new Date(b.DiperbaruiPada));
-  else if (sort === 'title') docs.sort((a,b) => String(a.Judul).localeCompare(String(b.Judul)));
-  else if (sort === 'titleDesc') docs.sort((a,b) => String(b.Judul).localeCompare(String(a.Judul)));
+  docs.sort((a,b) => new Date(b.DiperbaruiPada) - new Date(a.DiperbaruiPada));
 
   const tb = document.getElementById('docTableBody');
-  if (!docs.length) {
-    tb.innerHTML = '<tr><td colspan="4"><div class="empty">📄 Belum ada dokumen di kategori ini</div></td></tr>';
-    return;
-  }
+  if (!docs.length) { tb.innerHTML = '<tr><td colspan="4"><div class="empty">📄 Belum ada dokumen</div></td></tr>'; return; }
   const tagMap = {spo:'tag-spo',kebijakan:'tag-kebijakan',pedoman:'tag-pedoman',panduan:'tag-panduan'};
   tb.innerHTML = docs.map(d => `<tr>
-    <td>
-      <span class="tag ${tagMap[d.Kategori] || ''}">${String(d.Kategori).toUpperCase()}</span>
-      <b style="margin-left:8px">${escapeHtml(d.Judul)}</b>
-    </td>
-    <td>v${escapeHtml(String(d.Versi))}</td>
-    <td>${fmtDate(d.DiperbaruiPada)}</td>
-    <td>
-      <div class="actions">
-        <button onclick="window.open('${escapeHtml(d.FileUrl)}','_blank')">👁 Lihat</button>
-        ${(d.FileType === 'docx' || d.FileType === 'doc') ? `<button onclick="editDoc('${d.ID}',this)">✏️ Edit</button>` : ''}
-        <button class="del" onclick="hapusDoc('${d.ID}')">🗑</button>
-      </div>
-    </td>
-  </tr>`).join('');
+    <td><span class="tag ${tagMap[d.Kategori]}">${d.Kategori.toUpperCase()}</span> <b style="margin-left:8px">${d.Judul}</b></td>
+    <td>v${d.Versi}</td><td>${fmtDate(d.DiperbaruiPada)}</td>
+    <td><div class="actions">
+      <button onclick="window.open('${d.FileUrl}','_blank')">👁 Lihat</button>
+      ${(d.FileType === 'docx' || d.FileType === 'doc') ? `<button onclick="editDoc('${d.ID}',this)">✏️ Edit</button>` : ''}
+      <button class="del" onclick="hapusDoc('${d.ID}')">🗑</button>
+    </div></td></tr>`).join('');
 }
 
 function renderHistory() {
-  google.script.run
-    .withSuccessHandler(data => {
-      const el = document.getElementById('historyList');
-      if (!data || !data.length) { el.innerHTML = '<div class="empty">Belum ada riwayat</div>'; return; }
-      el.innerHTML = data.map(h => {
-        const color = h.Aksi === 'UPLOAD' ? '#3b82f6' : h.Aksi === 'EDIT' ? '#f59e0b' : '#ef4444';
-        return `<div class="notif-item">
-          <div class="dot" style="background:${color}"></div>
-          <div><b>${escapeHtml(h.Aksi)}</b> — ${escapeHtml(h.Keterangan || '')} <span style="color:#64748b">(${escapeHtml(h.Oleh)})</span></div>
-          <div class="time">${fmtDate(h.Pada)}</div>
-        </div>`;
-      }).join('');
-    })
-    .withFailureHandler(err => {
-      document.getElementById('historyList').innerHTML = '<div class="error-box">Gagal memuat riwayat: ' + escapeHtml(err.message) + '</div>';
-    })
-    .getHistory();
+  google.script.run.withSuccessHandler(data => {
+    const el = document.getElementById('historyList');
+    if (!data || !data.length) { el.innerHTML = '<div class="empty">Belum ada riwayat</div>'; return; }
+    el.innerHTML = data.map(h => {
+      const color = h.Aksi === 'UPLOAD' ? '#3b82f6' : h.Aksi === 'EDIT' ? '#f59e0b' : '#ef4444';
+      return `<div class="notif-item"><div class="dot" style="background:${color}"></div>
+        <div><b>${h.Aksi}</b> — ${h.Keterangan} <span style="color:#64748b">(${h.Oleh})</span></div>
+        <div class="time">${fmtDate(h.Pada)}</div></div>`;
+    }).join('');
+  }).getHistory();
 }
 
-// ============================================================
-// UPLOAD
-// ============================================================
 function openUpload() {
-  if (!SYSTEM_READY) return toast('⚠️ Sistem belum siap. Jalankan setup() dulu.');
+  if (!SYSTEM_READY) return toast('Memuat sistem, harap tunggu...');
   document.getElementById('upTitle').value = '';
   document.getElementById('upVersion').value = '1.0';
   document.getElementById('upNotif').value = '';
@@ -455,11 +253,7 @@ function handleUpload() {
   const version = document.getElementById('upVersion').value.trim() || '1.0';
   const notif = document.getElementById('upNotif').value.trim();
   const file = document.getElementById('upFile').files[0];
-
-  if (!title) return toast('Judul wajib diisi');
-  if (!file) return toast('File wajib dipilih');
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!['pdf','docx','doc'].includes(ext)) return toast('Hanya PDF / DOCX / DOC yang didukung');
+  if (!title || !file) return toast('Judul dan File wajib diisi');
 
   const btn = document.getElementById('btnSubmitUpload');
   btn.disabled = true; btn.textContent = '⏳ Mengunggah...';
@@ -471,168 +265,84 @@ function handleUpload() {
     const byteNums = new Array(byteChars.length);
     for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
     const blob = new Blob([new Uint8Array(byteNums)], { type: file.type });
+    const formObj = { title, category: cat, version, notif, fileType: file.name.split('.').pop().toLowerCase() === 'pdf' ? 'pdf' : 'docx', fileName: file.name };
 
-    const formObj = {
-      title, category: cat, version, notif,
-      fileType: ext === 'pdf' ? 'pdf' : 'docx',
-      fileName: file.name
-    };
-
-    google.script.run
-      .withSuccessHandler(res => {
-        btn.disabled = false; btn.textContent = 'Upload';
-        if (res.success) {
-          closeModal('uploadModal');
-          toast('✅ Dokumen berhasil diupload');
-          refreshData();
-        } else toast('❌ ' + (res.message || 'Gagal upload'));
-      })
-      .withFailureHandler(err => {
-        btn.disabled = false; btn.textContent = 'Upload';
-        toast('❌ Error: ' + err.message);
-      })
-      .uploadDocument(formObj, blob);
+    google.script.run.withSuccessHandler(res => {
+      btn.disabled = false; btn.textContent = 'Upload';
+      if (res.success) { closeModal('uploadModal'); toast('✅ Berhasil diupload'); refreshData(); }
+      else toast('❌ ' + res.message);
+    }).uploadDocument(formObj, blob);
   };
   reader.readAsDataURL(file);
 }
 
-// ============================================================
-// EDIT DOCX
-// ============================================================
 function editDoc(docId, btnEl) {
-  if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Membuka...'; }
-  google.script.run
-    .withSuccessHandler(res => {
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✏️ Edit'; }
-      if (res.success) {
-        EDITING_DOC = { id: docId, gdocId: res.gdocId };
-        window.open(res.url, '_blank');
-        toast('📝 Google Docs terbuka. Setelah selesai edit, klik "Simpan Versi Baru".');
-        showSaveBanner();
-      } else toast('❌ ' + res.message);
-    })
-    .withFailureHandler(err => {
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✏️ Edit'; }
-      toast('❌ Error: ' + err.message);
-    })
-    .getEditableDocUrl(docId);
+  btnEl.disabled = true; btnEl.textContent = '⏳ Membuka...';
+  google.script.run.withSuccessHandler(res => {
+    btnEl.disabled = false; btnEl.textContent = '✏️ Edit';
+    if (res.success) {
+      EDITING_DOC = { id: docId, gdocId: res.gdocId };
+      window.open(res.url, '_blank');
+      showSaveBanner();
+    } else toast('❌ ' + res.message);
+  }).getEditableDocUrl(docId);
 }
 
 function showSaveBanner() {
-  const el = document.getElementById('saveBanner');
-  el.innerHTML = `<div class="highlight-row">
-    <span>✅ Selesai mengedit di Google Docs?</span>
+  document.getElementById('saveBanner').innerHTML = `<div class="highlight-row">
+    <span>✅ Selesai edit di Google Docs?</span>
     <button class="btn btn-primary" onclick="simpanVersiBaru()">💾 Simpan Versi Baru</button>
-    <button class="btn btn-light" onclick="cancelEdit()">Batal</button>
+    <button class="btn btn-light" onclick="document.getElementById('saveBanner').innerHTML=''">Batal</button>
   </div>`;
 }
 
-function cancelEdit() {
-  EDITING_DOC = null;
-  document.getElementById('saveBanner').innerHTML = '';
-}
-
 function simpanVersiBaru() {
-  if (!EDITING_DOC) return toast('Tidak ada sesi edit');
-  google.script.run
-    .withSuccessHandler(res => {
-      if (res.success) {
-        toast('✅ Versi baru tersimpan: v' + res.newVersion);
-        cancelEdit();
-        refreshData();
-      } else toast('❌ Gagal: ' + res.message);
-    })
-    .withFailureHandler(err => toast('❌ Error: ' + err.message))
-    .saveEditedVersion(EDITING_DOC.id, EDITING_DOC.gdocId, 'Dokumen diedit via Google Docs dari aplikasi');
+  if (!EDITING_DOC) return;
+  google.script.run.withSuccessHandler(res => {
+    if (res.success) { toast('✅ Versi baru tersimpan: v' + res.newVersion); document.getElementById('saveBanner').innerHTML=''; refreshData(); }
+    else toast('❌ ' + res.message);
+  }).saveEditedVersion(EDITING_DOC.id, EDITING_DOC.gdocId);
 }
 
-// ============================================================
-// HAPUS
-// ============================================================
 function hapusDoc(id) {
-  if (!confirm('Hapus dokumen ini dari daftar? File asli tetap tersimpan di Drive.')) return;
-  google.script.run
-    .withSuccessHandler(res => {
-      if (res.success) { toast('Dokumen dihapus dari daftar'); refreshData(); }
-      else toast('❌ ' + res.message);
-    })
-    .withFailureHandler(err => toast('❌ Error: ' + err.message))
-    .deleteDocument(id);
+  if (!confirm('Hapus dokumen ini dari daftar?')) return;
+  google.script.run.withSuccessHandler(() => { toast('Dokumen dihapus'); refreshData(); }).deleteDocument(id);
 }
 
-// ============================================================
-// DATA LOADING
-// ============================================================
-function refreshData(showToast) {
-  if (!SYSTEM_READY) {
-    document.getElementById('notifList').innerHTML = '<div class="empty">Sistem belum siap</div>';
-    document.getElementById('recentList').innerHTML = '<div class="empty">Sistem belum siap</div>';
-    return;
-  }
-  if (CURRENT_VIEW === 'dashboard') {
-    document.getElementById('notifList').innerHTML = '<div class="loading">Memuat</div>';
-    document.getElementById('recentList').innerHTML = '<div class="loading">Memuat</div>';
-  }
-  google.script.run
-    .withSuccessHandler(data => {
-      ALL_DOCS = data || [];
-      if (CURRENT_VIEW === 'dashboard') { renderStats(); renderNotifs(); renderRecent(); }
-      else if (['spo','kebijakan','pedoman','panduan'].includes(CURRENT_VIEW)) renderTable();
-      else if (CURRENT_VIEW === 'riwayat') renderHistory();
-      else if (CURRENT_VIEW === 'admin') {
-        renderStats();
-        const t = document.getElementById('infoTotal');
-        if (t) t.textContent = ALL_DOCS.length;
-      }
-      if (showToast) toast('✅ Data dimuat ulang');
-    })
-    .withFailureHandler(err => {
-      const msg = '<div class="error-box">Gagal memuat data: ' + escapeHtml(err.message) + '</div>';
-      if (CURRENT_VIEW === 'dashboard') {
-        document.getElementById('notifList').innerHTML = msg;
-        document.getElementById('recentList').innerHTML = msg;
-      } else if (['spo','kebijakan','pedoman','panduan'].includes(CURRENT_VIEW)) {
-        document.getElementById('docTableBody').innerHTML = `<tr><td colspan="4">${msg}</td></tr>`;
-      }
-      if (showToast) toast('❌ Gagal memuat data');
-    })
-    .getDocuments();
-}
-
-// ============================================================
-// UTILS
-// ============================================================
-function escapeHtml(s) {
-  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function refreshData() {
+  google.script.run.withSuccessHandler(data => {
+    ALL_DOCS = data || [];
+    if (CURRENT_VIEW === 'dashboard') { renderStats(); renderNotifs(); }
+    else if (['spo','kebijakan','pedoman','panduan'].includes(CURRENT_VIEW)) renderTable();
+    else if (CURRENT_VIEW === 'riwayat') renderHistory();
+  }).getDocuments();
 }
 
 function fmtDate(ts) {
   if (!ts) return '-';
   const d = new Date(ts);
-  if (isNaN(d.getTime())) return '-';
-  return d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+  return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
 }
 
 function toast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
-}
-
-function openDriveFolder() {
-  window.open('https://drive.google.com/drive/folders/' + ROOT_FOLDER_ID, '_blank');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
 }
 
 document.getElementById('searchInput').addEventListener('input', renderTable);
-document.getElementById('sortSelect').addEventListener('change', renderTable);
 
-// ============================================================
-// INIT
-// ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-  checkStatus(false);
+  google.script.run.withSuccessHandler(status => {
+    SYSTEM_READY = status.ready;
+    if (status.ready) {
+      document.getElementById('userRole').textContent = status.user;
+      refreshData();
+    } else {
+      document.getElementById('userRole').textContent = 'Error';
+      document.getElementById('notifList').innerHTML = `<div class="empty" style="color:red">Sistem gagal dimuat: ${status.message}</div>`;
+    }
+  }).getSystemStatus();
 });
 </script>
 </body>
