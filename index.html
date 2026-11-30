@@ -170,7 +170,11 @@ function render(){
 }
 
 /* ---------- Tampilan ---------- */
-function skeleton(){return '<div class="grid">'+'<div class="skel"></div>'.repeat(6)+'</div>'}
+let INITFAIL=false;
+function skeleton(){
+  if(INITFAIL)return '<div class="empty"><b>Server belum merespons</b>Cek koneksi internet dan pastikan hanya satu akun Google yang aktif di browser.<br><br><button class="btn btn-main" data-act="retry">Coba lagi</button></div>';
+  return '<div class="grid">'+'<div class="skel"></div>'.repeat(6)+'</div>';
+}
 
 function viewDash(){
   const recent=[...DOCS].sort(byNew).slice(0,6);
@@ -210,6 +214,7 @@ function viewHist(){
 $('view').onclick=e=>{
   const t=e.target.closest('[data-v],[data-act],[data-open],[data-edit],[data-del]');if(!t)return;
   if(t.dataset.v)return go(t.dataset.v);
+  if(t.dataset.act==='retry')return loadInit();
   if(t.dataset.act==='up')return openUp();
   const id=t.dataset.open||t.dataset.edit||t.dataset.del,d=DOCS.find(x=>x.ID===id);if(!d)return;
   if(t.dataset.open)return window.open(d.FileUrl,'_blank');
@@ -236,6 +241,7 @@ $('upFile').onchange=e=>pick(e.target.files[0]);
 ['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
 $('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){$('upFile').files=e.dataTransfer.files;pick(f)}});
 
+let upTimer;
 $('btnUp').onclick=()=>{
   const title=$('upTitle').value.trim(),file=$('upFile').files[0];
   if(!title||!file)return toast('Isi judul dan pilih file dulu');
@@ -247,14 +253,16 @@ $('btnUp').onclick=()=>{
     setBusy(true,'Mengirim ke Google Drive… jangan tutup halaman ini');
     const ext=file.name.split('.').pop().toLowerCase();
     const cat=$('upCat').value;
+    clearTimeout(upTimer);
+    upTimer=setTimeout(()=>{if(BUSY){setBusy(false);toast('Server tidak merespons dalam 60 detik. Cek menu Executions di Apps Script.')}},60000);
     google.script.run
       .withSuccessHandler(res=>{
-        setBusy(false);
+        clearTimeout(upTimer);setBusy(false);
         if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
         $('ov').classList.remove('show');
         DOCS.unshift(res.doc);saveLocal();VIEW=cat;render();toast('Dokumen berhasil diupload');
       })
-      .withFailureHandler(err=>{setBusy(false);toast('Gagal: '+err.message)})
+      .withFailureHandler(err=>{clearTimeout(upTimer);setBusy(false);toast('Gagal: '+err.message)})
       .uploadDocument({title,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
         fileType:ext==='pdf'?'pdf':'docx',fileName:file.name,mime:file.type,base64:ev.target.result.split(',')[1]});
   };
@@ -294,11 +302,19 @@ function delDoc(d){
 /* ---------- Mulai: tampilkan cache lokal dulu, lalu segarkan dari server ---------- */
 try{const c=localStorage.getItem(LS);if(c)DOCS=JSON.parse(c)}catch(e){}
 render();
-google.script.run.withSuccessHandler(r=>{
-  if(!r||!r.ok){$('who').textContent='Error';return toast('Sistem gagal dimuat: '+((r&&r.message)||''))}
-  LOADED=true;DOCS=r.docs||[];$('who').textContent=r.user;saveLocal();
-  if(VIEW!=='riwayat')render();
-}).withFailureHandler(e=>{$('who').textContent='Error';toast('Gagal terhubung: '+e.message)}).getInit();
+let initTimer;
+function loadInit(){
+  INITFAIL=false;$('who').textContent='Memuat…';render();
+  clearTimeout(initTimer);
+  initTimer=setTimeout(()=>{if(!LOADED){INITFAIL=true;$('who').textContent='Tidak terhubung';if(VIEW!=='riwayat')render()}},20000);
+  google.script.run.withSuccessHandler(r=>{
+    clearTimeout(initTimer);
+    if(!r||!r.ok){INITFAIL=true;$('who').textContent='Error';render();return toast('Sistem gagal dimuat: '+((r&&r.message)||''))}
+    LOADED=true;INITFAIL=false;DOCS=r.docs||[];$('who').textContent=r.user;saveLocal();
+    if(VIEW!=='riwayat')render();
+  }).withFailureHandler(e=>{clearTimeout(initTimer);INITFAIL=true;$('who').textContent='Error';render();toast('Gagal terhubung: '+e.message)}).getInit();
+}
+loadInit();
 </script>
 </body>
 </html>
