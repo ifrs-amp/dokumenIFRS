@@ -243,6 +243,7 @@ $('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){$('u
 
 let upTimer;
 $('btnUp').onclick=()=>{
+  if(!HAS_GAS())return toast(NOT_GAS);
   const title=$('upTitle').value.trim(),file=$('upFile').files[0];
   if(!title||!file)return toast('Isi judul dan pilih file dulu');
   if(file.size>15*1048576)return toast('File lebih dari 15 MB. Kompres dulu supaya upload cepat.');
@@ -302,8 +303,11 @@ function delDoc(d){
 /* ---------- Mulai: tampilkan cache lokal dulu, lalu segarkan dari server ---------- */
 try{const c=localStorage.getItem(LS);if(c)DOCS=JSON.parse(c)}catch(e){}
 render();
+const HAS_GAS=()=>typeof google!=='undefined'&&google.script&&google.script.run;
+const NOT_GAS='Halaman ini tidak dibuka lewat link Apps Script (/exec), jadi tidak bisa terhubung ke server.';
 let initTimer;
 function loadInit(){
+  if(!HAS_GAS()){INITFAIL=true;$('who').textContent='Bukan dari Apps Script';render();return toast(NOT_GAS)}
   INITFAIL=false;$('who').textContent='Memuat…';render();
   clearTimeout(initTimer);
   initTimer=setTimeout(()=>{if(!LOADED){INITFAIL=true;$('who').textContent='Tidak terhubung';if(VIEW!=='riwayat')render()}},20000);
