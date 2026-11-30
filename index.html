@@ -172,7 +172,7 @@ function render(){
 /* ---------- Tampilan ---------- */
 let INITFAIL=false;
 function skeleton(){
-  if(INITFAIL)return '<div class="empty"><b>Server belum merespons</b>Cek koneksi internet dan pastikan hanya satu akun Google yang aktif di browser.<br><br><button class="btn btn-main" data-act="retry">Coba lagi</button></div>';
+  if(INITFAIL)return '<div class="empty"><b>Server belum merespons</b>Cek koneksi internet dan pastikan API_URL di Index.html sudah benar.<br><br><button class="btn btn-main" data-act="retry">Coba lagi</button></div>';
   return '<div class="grid">'+'<div class="skel"></div>'.repeat(6)+'</div>';
 }
 
@@ -203,11 +203,12 @@ function card(d){
 
 function viewHist(){
   $('view').innerHTML='<div class="hero"><div><h2>Riwayat</h2><p>100 aktivitas terakhir.</p></div></div><div style="height:16px"></div><div id="hl">'+skeleton()+'</div>';
-  google.script.run.withSuccessHandler(h=>{
+  apiGet('history').then(r=>{
     if(VIEW!=='riwayat')return;
+    const h=(r&&r.data)||[];
     const colr={UPLOAD:'#2f5fd0',EDIT:'#c96a05',HAPUS:'#d33f3f'};
-    $('hl').innerHTML=(h&&h.length)?h.map(x=>`<div class="hist"><i style="background:${colr[x.Aksi]||'#999'}"></i><div style="flex:1"><b>${esc(x.Aksi)}</b> · ${esc(x.Keterangan)} <span style="color:var(--mute)">(${esc(x.Oleh)})</span></div><div style="color:var(--mute);white-space:nowrap">${fmt(x.Pada)}</div></div>`).join(''):'<div class="empty"><b>Belum ada riwayat</b></div>';
-  }).withFailureHandler(e=>{$('hl').innerHTML='<div class="empty"><b>Gagal memuat riwayat</b>'+esc(e.message)+'</div>'}).getHistory();
+    $('hl').innerHTML=h.length?h.map(x=>`<div class="hist"><i style="background:${colr[x.Aksi]||'#999'}"></i><div style="flex:1"><b>${esc(x.Aksi)}</b> · ${esc(x.Keterangan)} <span style="color:var(--mute)">(${esc(x.Oleh)})</span></div><div style="color:var(--mute);white-space:nowrap">${fmt(x.Pada)}</div></div>`).join(''):'<div class="empty"><b>Belum ada riwayat</b></div>';
+  }).catch(e=>{$('hl').innerHTML='<div class="empty"><b>Gagal memuat riwayat</b>'+esc(e.message)+'</div>'});
 }
 
 /* ---------- Aksi klik (delegasi) ---------- */
@@ -241,82 +242,96 @@ $('upFile').onchange=e=>pick(e.target.files[0]);
 ['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
 $('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){$('upFile').files=e.dataTransfer.files;pick(f)}});
 
-let upTimer;
+/* ---------- Koneksi ke Apps Script lewat fetch ---------- */
+const API_URL='GANTI_DENGAN_URL_EXEC_ANDA'; // contoh: https://script.google.com/macros/s/XXXX/exec
+const PINKEY='farmasi_pin';
+let NEEDPIN=true;
+async function http(url,opt,ms){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,Object.assign({signal:c.signal},opt));return await r.json()}finally{clearTimeout(t)}
+}
+const apiGet=(a,ms)=>http(API_URL+'?action='+a,{},ms||30000);
+function getPin(){
+  if(!NEEDPIN)return '';
+  let p='';try{p=localStorage.getItem(PINKEY)||''}catch(e){}
+  if(!p){p=(prompt('Masukkan PIN admin')||'').trim();try{if(p)localStorage.setItem(PINKEY,p)}catch(e){}}
+  return p;
+}
+async function write(body){
+  body.pin=getPin();
+  const r=await http(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)},90000);
+  if(r&&r.message==='PIN admin salah'){try{localStorage.removeItem(PINKEY)}catch(e){}}
+  return r;
+}
+const errMsg=e=>e.name==='AbortError'?'Server tidak merespons. Coba lagi.':'Gagal terhubung: '+e.message;
+
+/* ---------- Upload ---------- */
 $('btnUp').onclick=()=>{
-  if(!HAS_GAS())return toast(NOT_GAS);
   const title=$('upTitle').value.trim(),file=$('upFile').files[0];
   if(!title||!file)return toast('Isi judul dan pilih file dulu');
   if(file.size>15*1048576)return toast('File lebih dari 15 MB. Kompres dulu supaya upload cepat.');
+  if(NEEDPIN&&!getPin())return toast('PIN admin diperlukan');
   setBusy(true,'Membaca file…');
   const r=new FileReader();
   r.onerror=()=>{setBusy(false);toast('File tidak bisa dibaca')};
-  r.onload=ev=>{
+  r.onload=async ev=>{
     setBusy(true,'Mengirim ke Google Drive… jangan tutup halaman ini');
-    const ext=file.name.split('.').pop().toLowerCase();
-    const cat=$('upCat').value;
-    clearTimeout(upTimer);
-    upTimer=setTimeout(()=>{if(BUSY){setBusy(false);toast('Server tidak merespons dalam 60 detik. Cek menu Executions di Apps Script.')}},60000);
-    google.script.run
-      .withSuccessHandler(res=>{
-        clearTimeout(upTimer);setBusy(false);
-        if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
-        $('ov').classList.remove('show');
-        DOCS.unshift(res.doc);saveLocal();VIEW=cat;render();toast('Dokumen berhasil diupload');
-      })
-      .withFailureHandler(err=>{clearTimeout(upTimer);setBusy(false);toast('Gagal: '+err.message)})
-      .uploadDocument({title,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
-        fileType:ext==='pdf'?'pdf':'docx',fileName:file.name,mime:file.type,base64:ev.target.result.split(',')[1]});
+    const ext=file.name.split('.').pop().toLowerCase(),cat=$('upCat').value;
+    try{
+      const res=await write({action:'upload',data:{title,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
+        fileType:ext==='pdf'?'pdf':'docx',fileName:file.name,mime:file.type,base64:ev.target.result.split(',')[1]}});
+      setBusy(false);
+      if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
+      $('ov').classList.remove('show');
+      DOCS.unshift(res.doc);saveLocal();VIEW=cat;render();toast('Dokumen berhasil diupload');
+    }catch(err){setBusy(false);toast(errMsg(err))}
   };
   r.readAsDataURL(file);
 };
 
 /* ---------- Edit & hapus ---------- */
-function editDoc(d,btn){
+async function editDoc(d,btn){
   btn.disabled=true;btn.textContent='Membuka…';
-  const done=()=>{btn.disabled=false;btn.textContent='Edit'};
-  google.script.run.withSuccessHandler(res=>{
-    done();
-    if(!res.success)return toast('Gagal: '+res.message);
-    EDIT={id:d.ID,gdocId:res.gdocId};window.open(res.url,'_blank');$('banner').classList.add('show');
-  }).withFailureHandler(e=>{done();toast('Gagal: '+e.message)}).getEditableDocUrl(d.ID);
+  try{
+    const res=await write({action:'edit',id:d.ID});
+    if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
+    EDIT={id:d.ID,gdocId:res.gdocId};
+    if(!window.open(res.url,'_blank'))toast('Pop-up diblokir. Izinkan pop-up untuk situs ini lalu coba lagi.');
+    $('banner').classList.add('show');
+  }catch(e){toast(errMsg(e))}finally{btn.disabled=false;btn.textContent='Edit'}
 }
 $('btnCancel').onclick=()=>$('banner').classList.remove('show');
-$('btnSave').onclick=()=>{
+$('btnSave').onclick=async()=>{
   if(!EDIT)return;
   $('btnSave').disabled=true;
-  google.script.run.withSuccessHandler(res=>{
-    $('btnSave').disabled=false;
-    if(!res.success)return toast('Gagal: '+res.message);
+  try{
+    const res=await write({action:'saveEdit',id:EDIT.id,gdocId:EDIT.gdocId});
+    if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
     const d=DOCS.find(x=>x.ID===EDIT.id);
     if(d){d.Versi=res.newVersion;d.FileId=res.fileId;d.FileUrl=res.fileUrl;d.DiperbaruiPada=res.updated}
     saveLocal();$('banner').classList.remove('show');render();toast('Versi baru tersimpan: v'+res.newVersion);
-  }).withFailureHandler(e=>{$('btnSave').disabled=false;toast('Gagal: '+e.message)}).saveEditedVersion(EDIT.id,EDIT.gdocId);
+  }catch(e){toast(errMsg(e))}finally{$('btnSave').disabled=false}
 };
-function delDoc(d){
+async function delDoc(d){
   if(!confirm('Hapus "'+d.Judul+'" dari daftar?'))return;
   const backup=DOCS.slice();
-  DOCS=DOCS.filter(x=>x.ID!==d.ID);saveLocal();render();toast('Dokumen dihapus'); // langsung tampil, tidak menunggu server
-  google.script.run.withSuccessHandler(r=>{if(!r.success){DOCS=backup;saveLocal();render();toast('Gagal menghapus: '+r.message)}})
-    .withFailureHandler(e=>{DOCS=backup;saveLocal();render();toast('Gagal menghapus: '+e.message)}).deleteDocument(d.ID);
+  DOCS=DOCS.filter(x=>x.ID!==d.ID);saveLocal();render();toast('Dokumen dihapus');
+  try{
+    const r=await write({action:'delete',id:d.ID});
+    if(!r||!r.success)throw new Error((r&&r.message)||'tidak ada respons');
+  }catch(e){DOCS=backup;saveLocal();render();toast('Gagal menghapus: '+e.message)}
 }
 
 /* ---------- Mulai: tampilkan cache lokal dulu, lalu segarkan dari server ---------- */
 try{const c=localStorage.getItem(LS);if(c)DOCS=JSON.parse(c)}catch(e){}
-render();
-const HAS_GAS=()=>typeof google!=='undefined'&&google.script&&google.script.run;
-const NOT_GAS='Halaman ini tidak dibuka lewat link Apps Script (/exec), jadi tidak bisa terhubung ke server.';
-let initTimer;
 function loadInit(){
-  if(!HAS_GAS()){INITFAIL=true;$('who').textContent='Bukan dari Apps Script';render();return toast(NOT_GAS)}
+  if(!API_URL||API_URL.indexOf('GANTI')>-1){INITFAIL=true;$('who').textContent='API_URL belum diisi';render();return toast('Isi API_URL di Index.html dengan URL /exec Apps Script.')}
   INITFAIL=false;$('who').textContent='Memuat…';render();
-  clearTimeout(initTimer);
-  initTimer=setTimeout(()=>{if(!LOADED){INITFAIL=true;$('who').textContent='Tidak terhubung';if(VIEW!=='riwayat')render()}},20000);
-  google.script.run.withSuccessHandler(r=>{
-    clearTimeout(initTimer);
-    if(!r||!r.ok){INITFAIL=true;$('who').textContent='Error';render();return toast('Sistem gagal dimuat: '+((r&&r.message)||''))}
-    LOADED=true;INITFAIL=false;DOCS=r.docs||[];$('who').textContent=r.user;saveLocal();
+  apiGet('init',20000).then(r=>{
+    if(!r||!r.ok)throw new Error((r&&r.message)||'respons tidak valid');
+    LOADED=true;INITFAIL=false;NEEDPIN=!!r.needPin;DOCS=r.docs||[];$('who').textContent='Terhubung';saveLocal();
     if(VIEW!=='riwayat')render();
-  }).withFailureHandler(e=>{clearTimeout(initTimer);INITFAIL=true;$('who').textContent='Error';render();toast('Gagal terhubung: '+e.message)}).getInit();
+  }).catch(e=>{INITFAIL=true;$('who').textContent='Tidak terhubung';if(VIEW!=='riwayat')render();toast(errMsg(e))});
 }
 loadInit();
 </script>
