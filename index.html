@@ -115,7 +115,7 @@ main{max-width:1120px;margin:0 auto;padding:28px}
 <body>
 <header>
   <div class="brand">Dokumen Instalasi Farmasi<small>RSUD AM Parikesit</small></div>
-  <input class="search" id="q" type="search" placeholder="Cari judul dokumen">
+  <input class="search" id="q" type="search" placeholder="Cari nama dokumen…">
   <div class="who" id="who">Memuat…</div>
 </header>
 <nav id="tabs"></nav>
@@ -178,6 +178,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
 function render(){
   renderTabs();
+  if($('q').value.trim())return viewSearch();
   if(VIEW==='dashboard')return viewDash();
   if(VIEW==='riwayat')return viewHist();
   viewCat(VIEW);
@@ -193,7 +194,7 @@ function skeleton(){
 function viewDash(){
   const recent=[...DOCS].sort(byNew).slice(0,6);
   $('view').innerHTML=`
-  <div class="hero"><div><h2>Semua dokumen mutu farmasi, satu tempat.</h2><p>Cari, buka, dan perbarui SPO, kebijakan, pedoman, dan panduan.</p></div>
+  <div class="hero"><div><p>Cari, buka, dan perbarui SPO, kebijakan, pedoman, dan panduan.</p></div>
   <button class="btn btn-main" data-act="up">+ Upload dokumen</button></div>
   <div class="shelf">${Object.keys(CATS).map(k=>`<button class="tile" ${col(k)} data-v="${k}"><span class="ic">${CATS[k].i}</span><div><b>${LOADED||DOCS.length?count(k):'–'}</b><br><span>${CATS[k].n} · ${CATS[k].d}</span></div></button>`).join('')}</div>
   ${rekapHtml()}<div class="sec-title">Terakhir diperbarui</div>
@@ -212,6 +213,14 @@ function rekapHtml(){
   return `<div class="sec-title">Rekap per tahun terbit</div><div class="rekap"><table><thead><tr><th style="text-align:left">Tahun</th>${keys.map(k=>`<th ${col(k)}>${CATS[k].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ys.map(y=>`<tr><th>${yearLabel(y)}</th>${keys.map(k=>`<td>${m[y][k]?`<button class="cellbtn" ${col(k)} data-yv="${k}|${y}">${m[y][k]}</button>`:'<span class="zero">–</span>'}</td>`).join('')}<td><b>${m[y].t}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
+function viewSearch(){
+  const raw=$('q').value.trim(),words=raw.toLowerCase().split(/\s+/);
+  const hay=d=>(String(d.Judul)+' '+String(d.NamaFile||'')+' '+String(d.Pemberitahuan||'')).toLowerCase();
+  const docs=DOCS.filter(d=>{const t=hay(d);return words.every(w=>t.includes(w))}).sort(byNew);
+  $('view').innerHTML=`<div class="hero"><div><h2>Hasil pencarian</h2><p>${docs.length} dokumen cocok dengan “${esc(raw)}”, dari semua kategori dan tahun.</p></div></div><div style="height:20px"></div>`
+    +(!LOADED&&!DOCS.length?skeleton():docs.length?`<div class="grid">${docs.map(d=>card(d,true)).join('')}</div>`:'<div class="empty"><b>Tidak ada yang cocok</b>Coba kata kunci lain, misalnya sebagian nama dokumen.</div>');
+}
+
 function viewCat(c){
   const s=$('q').value.toLowerCase().trim();
   const inCat=DOCS.filter(d=>d.Kategori===c),ys={};
@@ -227,10 +236,10 @@ function viewCat(c){
   $('view').innerHTML=`<div class="hero"><div><h2 ${col(c)}>${CATS[c].n}</h2><p>${CATS[c].d}</p></div><button class="btn btn-main" data-act="up">+ Upload ${CATS[c].n}</button></div><div style="height:20px"></div>${chips}`+body;
 }
 
-function card(d){
+function card(d,showCat){
   const pdf=String(d.FileType)==='pdf',canEdit=!pdf;
   return `<div class="card" ${col(d.Kategori)}><div class="ft ${pdf?'':'doc'}">${pdf?'PDF':String(d.FileType).toUpperCase()==='DOC'?'DOC':'DOCX'}</div><div style="flex:1;min-width:0">
-  <div class="t">${esc(d.Judul)}</div><div class="m">${d.Tahun?'Terbit '+esc(d.Tahun)+' · ':''}Versi ${esc(d.Versi)} · ${fmt(d.DiperbaruiPada)}</div>
+  <div class="t">${esc(d.Judul)}</div><div class="m">${showCat===true?esc((CATS[d.Kategori]||{}).n)+' · ':''}${d.Tahun?'Terbit '+esc(d.Tahun)+' · ':''}Versi ${esc(d.Versi)} · ${fmt(d.DiperbaruiPada)}</div>
   ${d.Pemberitahuan?`<div class="nt">${esc(d.Pemberitahuan)}</div>`:''}
   <div class="acts"><button data-open="${esc(d.ID)}">Lihat</button>${canEdit?`<button data-edit="${esc(d.ID)}">Edit</button>`:''}<button data-year="${esc(d.ID)}">Ubah tahun</button>${d.FileAsliUrl?`<button data-asliopen="${esc(d.ID)}" title="${esc(d.NamaFileAsli)}">File asli</button>`:''}<button data-asli="${esc(d.ID)}">${d.FileAsliUrl?'Ganti file asli':'Upload file asli'}</button><button class="del" data-del="${esc(d.ID)}">Hapus</button></div></div></div>`;
 }
@@ -261,7 +270,7 @@ $('view').onclick=e=>{
   if(t.dataset.edit)return editDoc(d,t);
   if(t.dataset.del)return delDoc(d);
 };
-$('q').addEventListener('input',()=>{if(CATS[VIEW])viewCat(VIEW)});
+$('q').addEventListener('input',()=>render());
 
 /* ---------- Upload ---------- */
 $('upCat').innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k].n}</option>`).join('');
