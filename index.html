@@ -243,7 +243,7 @@ $('upFile').onchange=e=>pick(e.target.files[0]);
 $('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){$('upFile').files=e.dataTransfer.files;pick(f)}});
 
 /* ---------- Koneksi ke Apps Script lewat fetch ---------- */
-const API_URL='GANTI_DENGAN_URL_EXEC_ANDA'; // contoh: https://script.google.com/macros/s/XXXX/exec
+const API_URL='https://script.google.com/macros/s/AKfycbxMLDYXPNGa_Z8RRV8c9ej1c7icSAwGpEjXZE1_m6tzSdVlRmD2UVqh6g4y-FRImSA2/exec';
 const PINKEY='farmasi_pin';
 let NEEDPIN=true;
 async function http(url,opt,ms){
