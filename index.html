@@ -97,6 +97,17 @@ main{max-width:1120px;margin:0 auto;padding:28px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:#0e2a26;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:300;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff}
+.rekap{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+.rekap table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+.rekap th,.rekap td{padding:10px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.rekap thead th{font-size:12px;color:var(--c,var(--mute));font-weight:600}
+.rekap tbody th{text-align:left;font-family:'Bricolage Grotesque',sans-serif;font-size:16px}
+.rekap tr:last-child th,.rekap tr:last-child td{border-bottom:0}
+.cellbtn{background:var(--c);color:#fff;border:0;min-width:36px;padding:4px 10px;border-radius:99px;font-weight:600;font-size:13px}
+.zero{color:#aab8b4}
 @media(max-width:820px){main{padding:18px}header,nav,#banner{padding-left:16px;padding-right:16px}.shelf{grid-template-columns:1fr 1fr}.hero h2{font-size:27px}.who{display:none}.search{margin-left:0;max-width:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -123,6 +134,7 @@ main{max-width:1120px;margin:0 auto;padding:28px}
       <div class="fg"><label for="upCat">Kategori</label><select id="upCat"></select></div>
       <div class="fg"><label for="upVer">Versi</label><input type="text" id="upVer" value="1.0"></div>
     </div>
+    <div class="fg"><label for="upYear">Tahun terbit</label><input type="number" id="upYear" min="1990" max="2100" placeholder="Contoh: 2022" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px"></div>
     <div class="fg"><label>File PDF atau Word (maks 15 MB)</label>
       <label class="drop" id="drop"><b id="fname">Klik atau seret file ke sini</b><span id="fhint">PDF, DOC, DOCX</span>
         <input type="file" id="upFile" accept=".pdf,.doc,.docx"></label></div>
@@ -156,7 +168,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DOCS))}catch(e){}}
 
 /* ---------- Navigasi ---------- */
-function go(v){VIEW=v;$('q').value='';render()}
+let YF='all';
+function go(v){VIEW=v;YF='all';$('q').value='';render()}
 function renderTabs(){
   const items=[['dashboard','Beranda']].concat(Object.keys(CATS).map(k=>[k,CATS[k].n])).concat([['riwayat','Riwayat']]);
   $('tabs').innerHTML=items.map(([k,n])=>`<button data-v="${k}" class="${VIEW===k?'on':''}" ${CATS[k]?col(k):''}>${n}${CATS[k]?`<span class="n">${count(k)}</span>`:''}</button>`).join('');
@@ -183,23 +196,43 @@ function viewDash(){
   <div class="hero"><div><h2>Semua dokumen mutu farmasi, satu tempat.</h2><p>Cari, buka, dan perbarui SPO, kebijakan, pedoman, dan panduan.</p></div>
   <button class="btn btn-main" data-act="up">+ Upload dokumen</button></div>
   <div class="shelf">${Object.keys(CATS).map(k=>`<button class="tile" ${col(k)} data-v="${k}"><span class="ic">${CATS[k].i}</span><div><b>${LOADED||DOCS.length?count(k):'–'}</b><br><span>${CATS[k].n} · ${CATS[k].d}</span></div></button>`).join('')}</div>
-  <div class="sec-title">Terakhir diperbarui</div>
+  ${rekapHtml()}<div class="sec-title">Terakhir diperbarui</div>
   ${!LOADED&&!DOCS.length?skeleton():recent.length?recent.map(d=>`<button class="list-row" ${col(d.Kategori)} data-open="${esc(d.ID)}"><span class="tg">${esc((CATS[d.Kategori]||{}).n)}</span><span class="tt">${esc(d.Judul)}${d.Pemberitahuan?` <small style="font-weight:400;color:var(--mute)">· ${esc(d.Pemberitahuan)}</small>`:''}</span><span class="dt">${fmt(d.DiperbaruiPada)}</span></button>`).join(''):'<div class="empty"><b>Belum ada dokumen</b>Mulai dengan upload dokumen pertama.</div>'}`;
+}
+
+const yearKey=d=>d.Tahun?String(d.Tahun):'-';
+const yearLabel=y=>y==='-'?'Tanpa tahun':y;
+const sortYears=(a,b)=>a==='-'?1:b==='-'?-1:b-a;
+
+function rekapHtml(){
+  if(!DOCS.length)return '';
+  const keys=Object.keys(CATS),m={};
+  DOCS.forEach(d=>{const y=yearKey(d);m[y]=m[y]||{t:0};m[y][d.Kategori]=(m[y][d.Kategori]||0)+1;m[y].t++});
+  const ys=Object.keys(m).sort(sortYears);
+  return `<div class="sec-title">Rekap per tahun terbit</div><div class="rekap"><table><thead><tr><th style="text-align:left">Tahun</th>${keys.map(k=>`<th ${col(k)}>${CATS[k].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ys.map(y=>`<tr><th>${yearLabel(y)}</th>${keys.map(k=>`<td>${m[y][k]?`<button class="cellbtn" ${col(k)} data-yv="${k}|${y}">${m[y][k]}</button>`:'<span class="zero">–</span>'}</td>`).join('')}<td><b>${m[y].t}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function viewCat(c){
   const s=$('q').value.toLowerCase().trim();
-  let docs=DOCS.filter(d=>d.Kategori===c&&(!s||String(d.Judul).toLowerCase().includes(s))).sort(byNew);
-  $('view').innerHTML=`<div class="hero"><div><h2 ${col(c)}>${CATS[c].n}</h2><p>${CATS[c].d}</p></div><button class="btn btn-main" data-act="up">+ Upload ${CATS[c].n}</button></div>
-  <div style="height:20px"></div>`+(!LOADED&&!DOCS.length?skeleton():docs.length?'<div class="grid">'+docs.map(card).join('')+'</div>':`<div class="empty"><b>${s?'Tidak ada yang cocok':'Belum ada '+CATS[c].n}</b>${s?'Coba kata kunci lain.':'Klik Upload untuk menambahkan.'}</div>`);
+  const inCat=DOCS.filter(d=>d.Kategori===c),ys={};
+  inCat.forEach(d=>{const k=yearKey(d);ys[k]=(ys[k]||0)+1});
+  const years=Object.keys(ys).sort(sortYears);
+  if(YF!=='all'&&!ys[YF])YF='all';
+  const chips=years.length>1?`<div class="chips" ${col(c)}><button class="chip ${YF==='all'?'on':''}" data-yf="all">Semua (${inCat.length})</button>${years.map(y=>`<button class="chip ${YF===y?'on':''}" data-yf="${y}">${yearLabel(y)} (${ys[y]})</button>`).join('')}</div>`:'';
+  const docs=inCat.filter(d=>(YF==='all'||yearKey(d)===YF)&&(!s||String(d.Judul).toLowerCase().includes(s))).sort(byNew);
+  const groups={};docs.forEach(d=>{(groups[yearKey(d)]=groups[yearKey(d)]||[]).push(d)});
+  const body=!LOADED&&!DOCS.length?skeleton():docs.length
+    ?Object.keys(groups).sort(sortYears).map(y=>`<div class="sec-title" ${col(c)}>Terbit ${yearLabel(y)} · ${groups[y].length} dokumen</div><div class="grid">${groups[y].map(card).join('')}</div>`).join('')
+    :`<div class="empty"><b>${s?'Tidak ada yang cocok':'Belum ada '+CATS[c].n}</b>${s?'Coba kata kunci lain.':'Klik Upload untuk menambahkan.'}</div>`;
+  $('view').innerHTML=`<div class="hero"><div><h2 ${col(c)}>${CATS[c].n}</h2><p>${CATS[c].d}</p></div><button class="btn btn-main" data-act="up">+ Upload ${CATS[c].n}</button></div><div style="height:20px"></div>${chips}`+body;
 }
 
 function card(d){
   const pdf=String(d.FileType)==='pdf',canEdit=!pdf;
   return `<div class="card" ${col(d.Kategori)}><div class="ft ${pdf?'':'doc'}">${pdf?'PDF':String(d.FileType).toUpperCase()==='DOC'?'DOC':'DOCX'}</div><div style="flex:1;min-width:0">
-  <div class="t">${esc(d.Judul)}</div><div class="m">Versi ${esc(d.Versi)} · ${fmt(d.DiperbaruiPada)}</div>
+  <div class="t">${esc(d.Judul)}</div><div class="m">${d.Tahun?'Terbit '+esc(d.Tahun)+' · ':''}Versi ${esc(d.Versi)} · ${fmt(d.DiperbaruiPada)}</div>
   ${d.Pemberitahuan?`<div class="nt">${esc(d.Pemberitahuan)}</div>`:''}
-  <div class="acts"><button data-open="${esc(d.ID)}">Lihat</button>${canEdit?`<button data-edit="${esc(d.ID)}">Edit</button>`:''}${d.FileAsliUrl?`<button data-asliopen="${esc(d.ID)}" title="${esc(d.NamaFileAsli)}">File asli</button>`:''}<button data-asli="${esc(d.ID)}">${d.FileAsliUrl?'Ganti file asli':'Upload file asli'}</button><button class="del" data-del="${esc(d.ID)}">Hapus</button></div></div></div>`;
+  <div class="acts"><button data-open="${esc(d.ID)}">Lihat</button>${canEdit?`<button data-edit="${esc(d.ID)}">Edit</button>`:''}<button data-year="${esc(d.ID)}">Ubah tahun</button>${d.FileAsliUrl?`<button data-asliopen="${esc(d.ID)}" title="${esc(d.NamaFileAsli)}">File asli</button>`:''}<button data-asli="${esc(d.ID)}">${d.FileAsliUrl?'Ganti file asli':'Upload file asli'}</button><button class="del" data-del="${esc(d.ID)}">Hapus</button></div></div></div>`;
 }
 
 function viewHist(){
@@ -214,12 +247,15 @@ function viewHist(){
 
 /* ---------- Aksi klik (delegasi) ---------- */
 $('view').onclick=e=>{
-  const t=e.target.closest('[data-v],[data-act],[data-open],[data-edit],[data-del],[data-asli],[data-asliopen]');if(!t)return;
+  const t=e.target.closest('[data-v],[data-act],[data-open],[data-edit],[data-del],[data-asli],[data-asliopen],[data-yf],[data-yv],[data-year]');if(!t)return;
   if(t.dataset.v)return go(t.dataset.v);
+  if(t.dataset.yf){YF=t.dataset.yf;return viewCat(VIEW)}
+  if(t.dataset.yv){const p=t.dataset.yv.split('|');VIEW=p[0];YF=p[1];$('q').value='';return render()}
   if(t.dataset.act==='retry')return loadInit();
   if(t.dataset.act==='up')return openUp();
-  const id=t.dataset.open||t.dataset.edit||t.dataset.del||t.dataset.asli||t.dataset.asliopen,d=DOCS.find(x=>x.ID===id);if(!d)return;
+  const id=t.dataset.open||t.dataset.edit||t.dataset.del||t.dataset.asli||t.dataset.asliopen||t.dataset.year,d=DOCS.find(x=>x.ID===id);if(!d)return;
   if(t.dataset.asliopen)return window.open(d.FileAsliUrl,'_blank');
+  if(t.dataset.year)return setYear(d);
   if(t.dataset.asli)return pickAsli(d);
   if(t.dataset.open)return window.open(d.FileUrl,'_blank');
   if(t.dataset.edit)return editDoc(d,t);
@@ -230,7 +266,7 @@ $('q').addEventListener('input',()=>{if(CATS[VIEW])viewCat(VIEW)});
 /* ---------- Upload ---------- */
 $('upCat').innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k].n}</option>`).join('');
 function openUp(){
-  $('upTitle').value='';$('upVer').value='1.0';$('upNotif').value='';$('upFile').value='';
+  $('upTitle').value='';$('upVer').value='1.0';$('upNotif').value='';$('upFile').value='';$('upYear').value='';
   $('fname').textContent='Klik atau seret file ke sini';$('fhint').textContent='PDF, DOC, DOCX';
   $('upCat').value=CATS[VIEW]?VIEW:'spo';setBusy(false);$('ov').classList.add('show');$('upTitle').focus();
 }
@@ -280,6 +316,8 @@ $('btnUp').onclick=()=>{
   const title=$('upTitle').value.trim(),file=$('upFile').files[0];
   if(!title||!file)return toast('Isi judul dan pilih file dulu');
   if(file.size>15*1048576)return toast('File lebih dari 15 MB. Kompres dulu supaya upload cepat.');
+  const year=$('upYear').value.trim();
+  if(!/^(19|20)\d{2}$/.test(year))return toast('Isi tahun terbit (4 angka, contoh 2022)');
   if(NEEDPIN&&!getPin())return toast('PIN admin diperlukan');
   setBusy(true,'Membaca file…');
   const r=new FileReader();
@@ -288,16 +326,29 @@ $('btnUp').onclick=()=>{
     setBusy(true,'Mengirim ke Google Drive… jangan tutup halaman ini');
     const ext=file.name.split('.').pop().toLowerCase(),cat=$('upCat').value;
     try{
-      const res=await write({action:'upload',data:{title,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
+      const res=await write({action:'upload',data:{title,year,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
         fileType:['pdf','doc','docx'].includes(ext)?ext:'docx',fileName:file.name,mime:MIMES[ext]||file.type,base64:ev.target.result.split(',')[1]}});
       setBusy(false);
       if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
       $('ov').classList.remove('show');
-      DOCS.unshift(res.doc);saveLocal();VIEW=cat;render();toast('Dokumen berhasil diupload');
+      DOCS.unshift(res.doc);saveLocal();VIEW=cat;YF='all';render();toast('Dokumen berhasil diupload');
     }catch(err){setBusy(false);toast(errMsg(err))}
   };
   r.readAsDataURL(file);
 };
+
+/* ---------- Ubah tahun terbit ---------- */
+async function setYear(d){
+  const v=prompt('Tahun terbit untuk "'+d.Judul+'" (4 angka, contoh 2022):',d.Tahun||'');
+  if(v===null)return;
+  const y=v.trim();
+  if(!/^(19|20)\d{2}$/.test(y))return toast('Tahun harus 4 angka, contoh 2022');
+  try{
+    const res=await write({action:'setTahun',id:d.ID,year:y});
+    if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
+    d.Tahun=Number(y);saveLocal();render();toast('Tahun terbit diubah');
+  }catch(e){toast(errMsg(e))}
+}
 
 /* ---------- Upload file asli (lampiran Word dll) ---------- */
 let ASLI_ID=null,ASLI_BUSY=false;
