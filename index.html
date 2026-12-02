@@ -129,15 +129,15 @@ main{max-width:1120px;margin:0 auto;padding:28px}
 <div class="ov" id="ov">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
     <h3 id="mt">Upload dokumen</h3>
-    <div class="fg"><label for="upTitle">Judul dokumen</label><input type="text" id="upTitle" placeholder="Contoh: SPO Pengelolaan Obat High Alert"></div>
+    <div class="fg"><label for="upTitle">Judul dokumen (kosongkan = pakai nama file)</label><input type="text" id="upTitle" placeholder="Contoh: SPO Pengelolaan Obat High Alert"></div>
     <div class="row2">
       <div class="fg"><label for="upCat">Kategori</label><select id="upCat"></select></div>
       <div class="fg"><label for="upVer">Versi</label><input type="text" id="upVer" value="1.0"></div>
     </div>
     <div class="fg"><label for="upYear">Tahun terbit</label><input type="number" id="upYear" min="1990" max="2100" placeholder="Contoh: 2022" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px"></div>
-    <div class="fg"><label>File PDF atau Word (maks 15 MB)</label>
+    <div class="fg"><label>File PDF atau Word (boleh banyak, maks 15 MB per file)</label>
       <label class="drop" id="drop"><b id="fname">Klik atau seret file ke sini</b><span id="fhint">PDF, DOC, DOCX</span>
-        <input type="file" id="upFile" accept=".pdf,.doc,.docx"></label></div>
+        <input type="file" id="upFile" accept=".pdf,.doc,.docx" multiple></label></div>
     <div class="fg"><label for="upNotif">Catatan untuk staf (opsional)</label><input type="text" id="upNotif" placeholder="Contoh: Wajib dibaca sebelum 1 Desember"></div>
     <div class="bar" id="bar"><i></i></div>
     <div id="stat" style="font-size:13px;color:var(--mute);margin-bottom:6px"></div>
@@ -267,7 +267,7 @@ $('q').addEventListener('input',()=>{if(CATS[VIEW])viewCat(VIEW)});
 $('upCat').innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k].n}</option>`).join('');
 function openUp(){
   $('upTitle').value='';$('upVer').value='1.0';$('upNotif').value='';$('upFile').value='';$('upYear').value='';
-  $('fname').textContent='Klik atau seret file ke sini';$('fhint').textContent='PDF, DOC, DOCX';
+  pick([]);
   $('upCat').value=CATS[VIEW]?VIEW:'spo';setBusy(false);$('ov').classList.add('show');$('upTitle').focus();
 }
 function closeUp(){if(!BUSY)$('ov').classList.remove('show')}
@@ -275,11 +275,19 @@ function setBusy(b,msg){BUSY=b;$('btnUp').disabled=b;$('btnUp').textContent=b?'M
 $('btnX').onclick=closeUp;
 $('ov').addEventListener('mousedown',e=>{if(e.target===$('ov'))closeUp()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeUp()});
-function pick(f){if(!f)return;$('fname').textContent=f.name;$('fhint').textContent=(f.size/1048576).toFixed(1)+' MB'}
-$('upFile').onchange=e=>pick(e.target.files[0]);
+function pick(files){
+  files=[...(files||[])];
+  const n=files.length,mb=files.reduce((s,f)=>s+f.size,0)/1048576;
+  $('upTitle').disabled=n>1;
+  $('upTitle').placeholder=n>1?'Otomatis dari nama setiap file':'Contoh: SPO Pengelolaan Obat High Alert';
+  if(n>1)$('upTitle').value='';
+  $('fname').textContent=n===0?'Klik atau seret file ke sini (boleh banyak)':n===1?files[0].name:n+' file dipilih';
+  $('fhint').textContent=n===0?'PDF, DOC, DOCX':n===1?mb.toFixed(1)+' MB':'Judul memakai nama file · total '+mb.toFixed(1)+' MB';
+}
+$('upFile').onchange=e=>pick(e.target.files);
 ['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
-$('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){$('upFile').files=e.dataTransfer.files;pick(f)}});
+$('drop').addEventListener('drop',e=>{const fs=e.dataTransfer.files;if(fs&&fs.length){$('upFile').files=fs;pick(fs)}});
 
 /* ---------- Koneksi ke Apps Script lewat fetch ---------- */
 const API_URL='https://script.google.com/macros/s/AKfycbxMLDYXPNGa_Z8RRV8c9ej1c7icSAwGpEjXZE1_m6tzSdVlRmD2UVqh6g4y-FRImSA2/exec'; // contoh: https://script.google.com/macros/s/XXXX/exec
@@ -312,29 +320,34 @@ async function write(body){
 const errMsg=e=>e.name==='AbortError'?'Server tidak merespons. Coba lagi.':'Gagal terhubung: '+e.message;
 
 /* ---------- Upload ---------- */
-$('btnUp').onclick=()=>{
-  const title=$('upTitle').value.trim(),file=$('upFile').files[0];
-  if(!title||!file)return toast('Isi judul dan pilih file dulu');
-  if(file.size>15*1048576)return toast('File lebih dari 15 MB. Kompres dulu supaya upload cepat.');
+const baseName=n=>n.replace(/\.[^.]+$/,'').trim();
+const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result.split(',')[1]);r.onerror=()=>rej(new Error('File tidak bisa dibaca'));r.readAsDataURL(f)});
+$('btnUp').onclick=async()=>{
+  const files=[...$('upFile').files];
+  if(!files.length)return toast('Pilih minimal satu file dulu');
   const year=$('upYear').value.trim();
   if(!/^(19|20)\d{2}$/.test(year))return toast('Isi tahun terbit (4 angka, contoh 2022)');
   if(NEEDPIN&&!getPin())return toast('PIN admin diperlukan');
-  setBusy(true,'Membaca file…');
-  const r=new FileReader();
-  r.onerror=()=>{setBusy(false);toast('File tidak bisa dibaca')};
-  r.onload=async ev=>{
-    setBusy(true,'Mengirim ke Google Drive… jangan tutup halaman ini');
-    const ext=file.name.split('.').pop().toLowerCase(),cat=$('upCat').value;
+  const cat=$('upCat').value,ver=$('upVer').value.trim()||'1.0',notif=$('upNotif').value.trim();
+  const custom=files.length===1?$('upTitle').value.trim():'';
+  let ok=0,abort=false;const failed=[];
+  for(let i=0;i<files.length;i++){
+    const file=files[i];
+    if(abort){failed.push(file.name+' (belum diunggah)');continue}
+    setBusy(true,'Mengunggah '+(i+1)+' dari '+files.length+': '+file.name);
+    if(file.size>15*1048576){failed.push(file.name+' (lebih dari 15 MB)');continue}
     try{
-      const res=await write({action:'upload',data:{title,year,category:cat,version:$('upVer').value.trim()||'1.0',notif:$('upNotif').value.trim(),
-        fileType:['pdf','doc','docx'].includes(ext)?ext:'docx',fileName:file.name,mime:MIMES[ext]||file.type,base64:ev.target.result.split(',')[1]}});
-      setBusy(false);
-      if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
-      $('ov').classList.remove('show');
-      DOCS.unshift(res.doc);saveLocal();VIEW=cat;YF='all';render();toast('Dokumen berhasil diupload');
-    }catch(err){setBusy(false);toast(errMsg(err))}
-  };
-  r.readAsDataURL(file);
+      const base64=await readB64(file);
+      const ext=file.name.split('.').pop().toLowerCase();
+      const res=await write({action:'upload',data:{title:custom||baseName(file.name),year,category:cat,version:ver,notif,
+        fileType:['pdf','doc','docx'].includes(ext)?ext:'docx',fileName:file.name,mime:MIMES[ext]||file.type,base64}});
+      if(res&&res.success){ok++;DOCS.unshift(res.doc)}
+      else{failed.push(file.name+' ('+((res&&res.message)||'tidak ada respons')+')');if(res&&res.message==='PIN admin salah')abort=true}
+    }catch(err){failed.push(file.name+' ('+errMsg(err)+')')}
+  }
+  setBusy(false);saveLocal();VIEW=cat;YF='all';render();
+  if(!failed.length){$('ov').classList.remove('show');toast(ok+' dokumen berhasil diupload')}
+  else{$('upFile').value='';pick([]);$('stat').textContent='Gagal ('+failed.length+'): '+failed.join('; ');toast(ok+' berhasil, '+failed.length+' gagal. Lihat daftar di bawah form.')}
 };
 
 /* ---------- Ubah tahun terbit ---------- */
