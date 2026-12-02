@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3f1;--ink:#0e2a26;--mute:#5b706b;--line:#d3dfdb;--paper:#fff;--deep:#0b3b35;
---spo:#0f766e;--kebijakan:#2f5fd0;--pedoman:#c96a05;--panduan:#8b3fd1}
+--spo:#0f766e;--kebijakan:#2f5fd0;--pedoman:#c96a05;--panduan:#8b3fd1;--proker:#be185d;--laporan:#4d7c0f}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Figtree','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 h1,h2,h3,.brand{font-family:'Bricolage Grotesque','Segoe UI',sans-serif}
@@ -39,7 +39,7 @@ main{max-width:1120px;margin:0 auto;padding:28px}
 .btn-main{background:var(--deep);color:#fff}
 .btn-main:hover{background:#0f5148}
 .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.shelf{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:14px;margin-top:22px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}
 .tile{background:var(--c);color:#fff;border:0;text-align:left;padding:20px;border-radius:26px 26px 26px 6px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
 .tile:hover{transform:translateY(-3px)}
 .tile .ic{font-size:26px}
@@ -48,6 +48,8 @@ main{max-width:1120px;margin:0 auto;padding:28px}
 .tile:nth-child(2){border-radius:6px 26px 26px 26px}
 .tile:nth-child(3){border-radius:26px 6px 26px 26px}
 .tile:nth-child(4){border-radius:26px 26px 6px 26px}
+.tile:nth-child(5){border-radius:26px 6px 26px 26px}
+.tile:nth-child(6){border-radius:6px 26px 26px 26px}
 
 /* Doc cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
@@ -101,7 +103,7 @@ main{max-width:1120px;margin:0 auto;padding:28px}
 .chip{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500}
 .chip.on{background:var(--c);border-color:var(--c);color:#fff}
 .rekap{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow-x:auto}
-.rekap table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+.rekap table{width:100%;border-collapse:collapse;font-size:14px;min-width:600px}
 .rekap th,.rekap td{padding:10px 14px;text-align:center;border-bottom:1px solid var(--line)}
 .rekap thead th{font-size:12px;color:var(--c,var(--mute));font-weight:600}
 .rekap tbody th{text-align:left;font-family:'Bricolage Grotesque',sans-serif;font-size:16px}
@@ -155,7 +157,9 @@ const CATS={
   spo:{n:'SPO',i:'📋',d:'Standar prosedur operasional'},
   kebijakan:{n:'Kebijakan',i:'⚖️',d:'Aturan dan ketetapan'},
   pedoman:{n:'Pedoman',i:'📖',d:'Acuan pelayanan'},
-  panduan:{n:'Panduan',i:'🧭',d:'Petunjuk kerja'}};
+  panduan:{n:'Panduan',i:'🧭',d:'Petunjuk kerja'},
+  proker:{n:'Proker',i:'🗓️',d:'Program kerja instalasi'},
+  laporan:{n:'Laporan Instalasi Farmasi',s:'Laporan',i:'📊',d:'Laporan kegiatan instalasi'}};
 const LS='farmasi_docs_v2';
 let DOCS=[],VIEW='dashboard',LOADED=false,EDIT=null,BUSY=false;
 const $=id=>document.getElementById(id);
@@ -198,7 +202,7 @@ function viewDash(){
   <button class="btn btn-main" data-act="up">+ Upload dokumen</button></div>
   <div class="shelf">${Object.keys(CATS).map(k=>`<button class="tile" ${col(k)} data-v="${k}"><span class="ic">${CATS[k].i}</span><div><b>${LOADED||DOCS.length?count(k):'–'}</b><br><span>${CATS[k].n} · ${CATS[k].d}</span></div></button>`).join('')}</div>
   ${rekapHtml()}<div class="sec-title">Terakhir diperbarui</div>
-  ${!LOADED&&!DOCS.length?skeleton():recent.length?recent.map(d=>`<button class="list-row" ${col(d.Kategori)} data-open="${esc(d.ID)}"><span class="tg">${esc((CATS[d.Kategori]||{}).n)}</span><span class="tt">${esc(d.Judul)}${d.Pemberitahuan?` <small style="font-weight:400;color:var(--mute)">· ${esc(d.Pemberitahuan)}</small>`:''}</span><span class="dt">${fmt(d.DiperbaruiPada)}</span></button>`).join(''):'<div class="empty"><b>Belum ada dokumen</b>Mulai dengan upload dokumen pertama.</div>'}`;
+  ${!LOADED&&!DOCS.length?skeleton():recent.length?recent.map(d=>`<button class="list-row" ${col(d.Kategori)} data-open="${esc(d.ID)}"><span class="tg">${esc((CATS[d.Kategori]||{}).s||(CATS[d.Kategori]||{}).n)}</span><span class="tt">${esc(d.Judul)}${d.Pemberitahuan?` <small style="font-weight:400;color:var(--mute)">· ${esc(d.Pemberitahuan)}</small>`:''}</span><span class="dt">${fmt(d.DiperbaruiPada)}</span></button>`).join(''):'<div class="empty"><b>Belum ada dokumen</b>Mulai dengan upload dokumen pertama.</div>'}`;
 }
 
 const yearKey=d=>d.Tahun?String(d.Tahun):'-';
@@ -210,7 +214,7 @@ function rekapHtml(){
   const keys=Object.keys(CATS),m={};
   DOCS.forEach(d=>{const y=yearKey(d);m[y]=m[y]||{t:0};m[y][d.Kategori]=(m[y][d.Kategori]||0)+1;m[y].t++});
   const ys=Object.keys(m).sort(sortYears);
-  return `<div class="sec-title">Rekap per tahun terbit</div><div class="rekap"><table><thead><tr><th style="text-align:left">Tahun</th>${keys.map(k=>`<th ${col(k)}>${CATS[k].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ys.map(y=>`<tr><th>${yearLabel(y)}</th>${keys.map(k=>`<td>${m[y][k]?`<button class="cellbtn" ${col(k)} data-yv="${k}|${y}">${m[y][k]}</button>`:'<span class="zero">–</span>'}</td>`).join('')}<td><b>${m[y].t}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="sec-title">Rekap per tahun terbit</div><div class="rekap"><table><thead><tr><th style="text-align:left">Tahun</th>${keys.map(k=>`<th ${col(k)}>${CATS[k].s||CATS[k].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ys.map(y=>`<tr><th>${yearLabel(y)}</th>${keys.map(k=>`<td>${m[y][k]?`<button class="cellbtn" ${col(k)} data-yv="${k}|${y}">${m[y][k]}</button>`:'<span class="zero">–</span>'}</td>`).join('')}<td><b>${m[y].t}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function viewSearch(){
