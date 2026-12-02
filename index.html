@@ -135,6 +135,7 @@ main{max-width:1120px;margin:0 auto;padding:28px}
     </div>
   </div>
 </div>
+<input type="file" id="asliFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden>
 <div id="toast"></div>
 
 <script>
@@ -198,7 +199,7 @@ function card(d){
   return `<div class="card" ${col(d.Kategori)}><div class="ft ${pdf?'':'doc'}">${pdf?'PDF':String(d.FileType).toUpperCase()==='DOC'?'DOC':'DOCX'}</div><div style="flex:1;min-width:0">
   <div class="t">${esc(d.Judul)}</div><div class="m">Versi ${esc(d.Versi)} · ${fmt(d.DiperbaruiPada)}</div>
   ${d.Pemberitahuan?`<div class="nt">${esc(d.Pemberitahuan)}</div>`:''}
-  <div class="acts"><button data-open="${esc(d.ID)}">Lihat</button>${canEdit?`<button data-edit="${esc(d.ID)}">Edit</button>`:''}<button class="del" data-del="${esc(d.ID)}">Hapus</button></div></div></div>`;
+  <div class="acts"><button data-open="${esc(d.ID)}">Lihat</button>${canEdit?`<button data-edit="${esc(d.ID)}">Edit</button>`:''}${d.FileAsliUrl?`<button data-asliopen="${esc(d.ID)}" title="${esc(d.NamaFileAsli)}">File asli</button>`:''}<button data-asli="${esc(d.ID)}">${d.FileAsliUrl?'Ganti file asli':'Upload file asli'}</button><button class="del" data-del="${esc(d.ID)}">Hapus</button></div></div></div>`;
 }
 
 function viewHist(){
@@ -206,18 +207,20 @@ function viewHist(){
   apiGet('history').then(r=>{
     if(VIEW!=='riwayat')return;
     const h=(r&&r.data)||[];
-    const colr={UPLOAD:'#2f5fd0',EDIT:'#c96a05',HAPUS:'#d33f3f'};
+    const colr={UPLOAD:'#2f5fd0',UPLOAD_ASLI:'#2f5fd0',EDIT:'#c96a05',HAPUS:'#d33f3f'};
     $('hl').innerHTML=h.length?h.map(x=>`<div class="hist"><i style="background:${colr[x.Aksi]||'#999'}"></i><div style="flex:1"><b>${esc(x.Aksi)}</b> · ${esc(x.Keterangan)} <span style="color:var(--mute)">(${esc(x.Oleh)})</span></div><div style="color:var(--mute);white-space:nowrap">${fmt(x.Pada)}</div></div>`).join(''):'<div class="empty"><b>Belum ada riwayat</b></div>';
   }).catch(e=>{$('hl').innerHTML='<div class="empty"><b>Gagal memuat riwayat</b>'+esc(e.message)+'</div>'});
 }
 
 /* ---------- Aksi klik (delegasi) ---------- */
 $('view').onclick=e=>{
-  const t=e.target.closest('[data-v],[data-act],[data-open],[data-edit],[data-del]');if(!t)return;
+  const t=e.target.closest('[data-v],[data-act],[data-open],[data-edit],[data-del],[data-asli],[data-asliopen]');if(!t)return;
   if(t.dataset.v)return go(t.dataset.v);
   if(t.dataset.act==='retry')return loadInit();
   if(t.dataset.act==='up')return openUp();
-  const id=t.dataset.open||t.dataset.edit||t.dataset.del,d=DOCS.find(x=>x.ID===id);if(!d)return;
+  const id=t.dataset.open||t.dataset.edit||t.dataset.del||t.dataset.asli||t.dataset.asliopen,d=DOCS.find(x=>x.ID===id);if(!d)return;
+  if(t.dataset.asliopen)return window.open(d.FileAsliUrl,'_blank');
+  if(t.dataset.asli)return pickAsli(d);
   if(t.dataset.open)return window.open(d.FileUrl,'_blank');
   if(t.dataset.edit)return editDoc(d,t);
   if(t.dataset.del)return delDoc(d);
@@ -292,6 +295,31 @@ $('btnUp').onclick=()=>{
       $('ov').classList.remove('show');
       DOCS.unshift(res.doc);saveLocal();VIEW=cat;render();toast('Dokumen berhasil diupload');
     }catch(err){setBusy(false);toast(errMsg(err))}
+  };
+  r.readAsDataURL(file);
+};
+
+/* ---------- Upload file asli (lampiran Word dll) ---------- */
+let ASLI_ID=null,ASLI_BUSY=false;
+function pickAsli(d){
+  if(ASLI_BUSY)return toast('Masih mengunggah file asli, tunggu sebentar');
+  if(NEEDPIN&&!getPin())return toast('PIN admin diperlukan');
+  ASLI_ID=d.ID;$('asliFile').value='';$('asliFile').click();
+}
+$('asliFile').onchange=e=>{
+  const file=e.target.files[0];if(!file||!ASLI_ID)return;
+  if(file.size>15*1048576)return toast('File lebih dari 15 MB.');
+  const id=ASLI_ID;ASLI_BUSY=true;toast('Mengunggah file asli… jangan tutup halaman');
+  const r=new FileReader();
+  r.onerror=()=>{ASLI_BUSY=false;toast('File tidak bisa dibaca')};
+  r.onload=async ev=>{
+    try{
+      const res=await write({action:'uploadAsli',id,data:{fileName:file.name,mime:file.type,base64:ev.target.result.split(',')[1]}});
+      if(!res||!res.success)return toast('Gagal: '+((res&&res.message)||'tidak ada respons'));
+      const d=DOCS.find(x=>x.ID===id);
+      if(d){d.FileAsliUrl=res.fileUrl;d.NamaFileAsli=res.fileName}
+      saveLocal();render();toast('File asli berhasil diupload');
+    }catch(err){toast(errMsg(err))}finally{ASLI_BUSY=false}
   };
   r.readAsDataURL(file);
 };
