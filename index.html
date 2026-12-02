@@ -248,7 +248,12 @@ const PINKEY='farmasi_pin';
 let NEEDPIN=true;
 async function http(url,opt,ms){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,Object.assign({signal:c.signal},opt));return await r.json()}finally{clearTimeout(t)}
+  try{
+    const r=await fetch(url,Object.assign({signal:c.signal},opt));
+    const txt=await r.text();
+    try{return JSON.parse(txt)}
+    catch(e){throw new Error('Server membalas halaman HTML, bukan data. Cek deployment Apps Script: akses harus "Anyone" dan memakai versi terbaru.')}
+  }finally{clearTimeout(t)}
 }
 const apiGet=(a,ms)=>http(API_URL+'?action='+a,{},ms||30000);
 function getPin(){
